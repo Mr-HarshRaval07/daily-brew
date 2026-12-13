@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2a1a10">
+  <title>Daily Brew</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#product">Skip to product</a>
+
+  <!-- Hidden by default: app.js shows it only inside the configured dates.
+       If JavaScript or the config fails, the banner simply never appears. -->
+  <aside id="offer-banner" class="banner" aria-label="Current offer" hidden></aside>
+
+  <header class="site-header">
+    <a class="logo" href="./">Daily Brew</a>
+    <button class="cart-link" type="button" id="cart-link" aria-label="Cart, 0 items">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5.2 4l.6 3H21l-2.2 8.3a2 2 0 0 1-1.9 1.5H8.6a2 2 0 0 1-2-1.6L4.4 2H1V0h5l.5 2H5.2Z" transform="translate(0 1)"/></svg>
+      <span id="cart-count" class="cart-count" aria-hidden="true">0</span>
+    </button>
+  </header>
+
+  <!-- Template only: every piece of content below is filled in from products/<id>.json -->
+  <main id="product" class="product" tabindex="-1">
+    <p class="loading">Loading…</p>
+  </main>
+
+  <!-- Cart panel: native <dialog> gives Esc-to-close and keeps keyboard focus inside it.
+       app.js fills the item list from the saved cart and products/index.json. -->
+  <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title">
+    <div class="cart-head">
+      <h2 id="cart-title">Your cart</h2>
+      <button type="button" class="icon-btn" id="cart-close" aria-label="Close cart">✕</button>
+    </div>
+    <ul id="cart-items" class="cart-items"></ul>
+    <div id="cart-foot" class="cart-foot"></div>
+  </dialog>
+
+  <!-- Announces cart updates to screen readers and shows a short toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Bottle drawing; app.js clones it and colours it from the product JSON -->
+  <template id="bottle-template">
+    <svg class="bottle" viewBox="0 0 120 220" aria-hidden="true">
+      <rect x="45" y="6" width="30" height="18" rx="4" fill="#1d120b"/>
+      <path class="bottle-body" d="M44 24h32v18c0 8 16 14 16 30v128a14 14 0 0 1-14 14H42a14 14 0 0 1-14-14V72c0-16 16-22 16-30Z"/>
+      <rect x="28" y="96" width="64" height="70" fill="#f7efe6"/>
+      <text class="bottle-brand" x="60" y="122" text-anchor="middle">DAILY BREW</text>
+      <text class="bottle-flavour" x="60" y="142" text-anchor="middle"></text>
+      <text class="bottle-size" x="60" y="157" text-anchor="middle">200 ml</text>
+    </svg>
+  </template>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

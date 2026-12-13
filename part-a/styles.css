@@ -1,0 +1,278 @@
+/* Mobile-first: base styles are for a ~375 px phone; wider screens are layered on at the end.
+   Colours were chosen for WCAG AA contrast (4.5:1 or more for normal text). */
+:root {
+  --ink: #2a1a10;        /* main text and buttons */
+  --muted: #6b5d52;      /* secondary text, 6:1 on white */
+  --cream: #faf6f1;      /* page background */
+  --card: #ffffff;
+  --line: #e7ddd2;
+  --sand: #f3e2c7;       /* banner background */
+  --green: #1d6b36;      /* "Save" text */
+  --rust: #b5441b;       /* discount badge, white text on it is 5:1 */
+  --focus: #c8702a;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--cream);
+  padding-bottom: 92px;   /* room for the fixed buy bar on phones */
+}
+h1, h2, h3 { line-height: 1.25; margin: 0; }
+
+/* Visible keyboard focus everywhere */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+.skip-link {
+  position: absolute; left: .5rem; top: -3rem;
+  background: var(--ink); color: #fff; padding: .6rem 1rem; border-radius: 8px; z-index: 30;
+}
+.skip-link:focus { top: .5rem; }
+
+/* ---------- banner ---------- */
+.banner {
+  /* phone: text left, button right, so the offer takes two short lines at most */
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+  background: var(--sand); color: var(--ink);
+  padding: .5rem 1rem; font-size: .85rem; font-weight: 600; line-height: 1.35;
+}
+.banner .copy {
+  flex-shrink: 0; min-height: 36px; padding: 0 .8rem;
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  background: transparent; color: var(--ink); font: inherit; font-size: .85rem; cursor: pointer;
+}
+
+/* ---------- header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .5rem 1rem; background: var(--ink);
+}
+.logo { color: #fff; font-weight: 800; letter-spacing: .03em; text-decoration: none; font-size: 1.1rem; }
+.cart-link {
+  position: relative; display: grid; place-items: center;
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: transparent; color: #fff; cursor: pointer;
+}
+.cart-count {
+  position: absolute; top: 2px; right: 0;
+  min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+  background: #fff; color: var(--ink); font-size: .75rem; font-weight: 700; line-height: 20px;
+}
+
+/* ---------- layout ---------- */
+.product { max-width: 1080px; margin: 0 auto; padding: 1rem; }
+.product:focus { outline: none; }
+.loading, .error { padding: 2rem 0; }
+.error { color: #a1001b; }
+
+/* ---------- hero ---------- */
+.hero { display: grid; gap: 1.1rem; }
+.media {
+  position: relative; margin: 0;
+  display: grid; place-items: center;
+  aspect-ratio: 4 / 3; border-radius: var(--radius);
+  background: radial-gradient(circle at 50% 60%, #fff 0%, var(--sand) 75%);
+}
+.bottle { height: 86%; width: auto; filter: drop-shadow(0 12px 14px rgba(42, 26, 16, .25)); }
+.bottle-brand { font: 800 9px system-ui, sans-serif; letter-spacing: .08em; fill: var(--ink); }
+.bottle-flavour { font: 700 11px system-ui, sans-serif; fill: var(--ink); }
+.bottle-size { font: 500 8px system-ui, sans-serif; fill: var(--muted); }
+.off-badge {
+  position: absolute; top: .8rem; left: .8rem;
+  background: var(--rust); color: #fff; font-weight: 700; font-size: .85rem;
+  padding: .25rem .6rem; border-radius: 999px;
+}
+
+.info { display: grid; gap: .55rem; }
+.rating { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .9rem; text-decoration: none; width: fit-content; }
+.stars { color: #b0601f; letter-spacing: .08em; }
+h1 { font-size: 1.6rem; }
+.tagline { margin: 0; color: var(--muted); }
+
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; margin-top: .2rem; }
+.price .now { font-size: 1.9rem; }
+.price .mrp { color: var(--muted); }
+.price .save { color: var(--green); font-weight: 700; }
+.per { margin: 0; color: var(--muted); font-size: .85rem; }
+
+/* flavour picker: real links (each flavour has its own URL), styled as selectable cards */
+.flavours .label { margin: .4rem 0 .35rem; font-weight: 700; font-size: .9rem; }
+.flavour-list { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.flavour {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .6rem;
+  align-items: center; min-height: 56px; padding: .55rem .7rem;
+  border: 1.5px solid var(--line); border-radius: 12px; background: var(--card);
+  color: var(--ink); text-decoration: none;
+}
+.flavour .swatch { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); }
+.flavour-name { font-weight: 700; }
+.flavour-price { color: var(--muted); font-size: .85rem; }
+.flavour[aria-current="page"] { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* buy bar: fixed to the bottom of the screen on phones, so "Add to cart" is always reachable */
+.buy-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: flex; gap: .6rem; align-items: center;
+  padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom));
+  background: var(--card); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 18px rgba(42, 26, 16, .08);
+}
+.stepper { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 12px; }
+.stepper button {
+  width: 44px; height: 48px; border: 0; background: transparent;
+  font-size: 1.3rem; color: var(--ink); cursor: pointer;
+}
+.stepper button:disabled { color: #b9aea4; cursor: not-allowed; }
+.qty { min-width: 1.6rem; text-align: center; font-weight: 700; }
+.add {
+  flex: 1; min-height: 50px; border: 0; border-radius: 12px;
+  background: var(--ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}
+.add:active { transform: translateY(1px); }
+
+.facts { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.facts li {
+  font-size: .82rem; padding: .25rem .65rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+}
+
+/* ---------- detail cards ---------- */
+.card {
+  margin-top: 1rem; padding: 1.1rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  scroll-margin-top: 70px;   /* so the sticky header doesn't cover the heading after #reviews */
+}
+.card h2 { font-size: 1.2rem; margin-bottom: .7rem; }
+
+.benefits { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.benefits li { padding-left: 2rem; position: relative; }
+.benefits li::before {
+  content: "✓"; position: absolute; left: 0; top: .05rem;
+  width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--sand);
+  display: grid; place-items: center; font-size: .8rem; font-weight: 800;
+}
+.benefits h3 { font-size: 1rem; }
+.benefits p { margin: .15rem 0 0; color: var(--muted); }
+
+.ingredients { margin: 0; display: grid; gap: .2rem; }
+.ingredients dt { font-weight: 700; margin-top: .4rem; }
+.ingredients dt:first-child { margin-top: 0; }
+.ingredients dd { margin: 0; color: var(--muted); }
+
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: .7rem; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2rem 1fr; align-items: start; }
+.steps li::before {
+  content: counter(step); width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--ink); color: #fff; display: grid; place-items: center; font-size: .85rem; font-weight: 700;
+}
+
+.faqs details { border-top: 1px solid var(--line); }
+.faqs details:first-child { border-top: 0; }
+.faqs summary {
+  list-style: none; cursor: pointer; font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  min-height: 48px; padding: .4rem 0;
+}
+.faqs summary::-webkit-details-marker { display: none; }
+.faqs summary::after { content: "+"; font-size: 1.4rem; font-weight: 400; }
+.faqs details[open] summary::after { content: "−"; }
+.faqs details p { margin: 0 0 .9rem; color: var(--muted); }
+
+.review-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin-bottom: .9rem; color: var(--muted); }
+.review-summary .big { font-size: 2rem; color: var(--ink); }
+.review-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.review { background: var(--cream); border-radius: 12px; padding: .85rem; }
+.review p { margin: .3rem 0 0; }
+.review .who { color: var(--muted); font-size: .85rem; }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 104px; z-index: 40;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  max-width: calc(100% - 2rem); width: max-content;
+  background: var(--ink); color: #fff; padding: .7rem 1rem; border-radius: 12px; font-size: .9rem;
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Respect "reduce motion" in the customer's device settings */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .toast { transition: none; }
+}
+
+/* ---------- tablet and desktop ---------- */
+@media (min-width: 768px) {
+  body { padding-bottom: 0; }
+  .banner { justify-content: center; font-size: .9rem; }
+  .product { padding: 1.5rem 2rem 3rem; }
+  .hero { grid-template-columns: 1.1fr 1fr; gap: 2.5rem; align-items: start; }
+  .media { aspect-ratio: 1 / 1; position: sticky; top: 76px; }
+  h1 { font-size: 2.1rem; }
+  /* the buy bar becomes a normal block inside the product info */
+  .buy-bar { position: static; padding: 0; border: 0; box-shadow: none; background: transparent; margin-top: .4rem; }
+  .toast { bottom: 2rem; }
+  .benefits { grid-template-columns: repeat(3, 1fr); }
+  .review-list { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---------- cart panel: bottom sheet on phones, side panel from 768 px ---------- */
+.cart-dialog {
+  width: 100%; max-width: 100%; max-height: 85vh;
+  margin: auto 0 0; padding: 0;            /* stick to the bottom of the screen */
+  border: 0; border-radius: 18px 18px 0 0;
+  background: var(--card); color: var(--ink);
+  display: none; flex-direction: column;
+}
+.cart-dialog[open] { display: flex; }
+.cart-dialog::backdrop { background: rgba(20, 12, 6, .5); }
+.cart-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .8rem 1rem; border-bottom: 1px solid var(--line);
+}
+.cart-head h2 { font-size: 1.2rem; }
+.icon-btn {
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: var(--cream); color: var(--ink); font-size: 1.1rem; cursor: pointer;
+}
+.cart-items { list-style: none; margin: 0; padding: 0 1rem; overflow-y: auto; flex: 1; }
+.cart-empty { padding: 2rem 0; text-align: center; color: var(--muted); }
+.cart-item {
+  display: grid; grid-template-columns: auto 1fr auto; gap: .3rem .7rem; align-items: center;
+  padding: .9rem 0; border-bottom: 1px solid var(--line);
+}
+.cart-item .swatch { width: 34px; height: 34px; border-radius: 50%; grid-row: span 2; }
+.cart-name { margin: 0; font-weight: 700; }
+.cart-sub { margin: 0; color: var(--muted); font-size: .85rem; }
+.cart-line { margin: 0; font-weight: 700; }
+.cart-item .stepper { grid-column: 2; justify-self: start; }
+.cart-item .link-btn { grid-column: 3; justify-self: end; }
+.stepper.small button { width: 40px; height: 40px; font-size: 1.1rem; }
+.link-btn {
+  min-height: 44px; border: 0; background: transparent; color: var(--ink);
+  text-decoration: underline; font: inherit; font-size: .9rem; cursor: pointer;
+}
+.cart-foot { padding: .8rem 1rem calc(1rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.cart-foot:empty { display: none; }
+.totals { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; margin: 0 0 .5rem; }
+.totals dd { margin: 0; text-align: right; }
+.totals .total { font-weight: 800; font-size: 1.1rem; }
+.cart-hint { margin: 0 0 .7rem; font-size: .85rem; color: var(--green); }
+.cart-foot .add { width: 100%; }
+
+.not-found h1 { font-size: 1.4rem; margin-bottom: .3rem; }
+.not-found .flavour-list { margin-top: .8rem; }
+
+@media (min-width: 768px) {
+  .cart-dialog {
+    width: 420px; max-width: 420px; height: 100vh; max-height: 100vh;
+    margin: 0 0 0 auto; border-radius: 0;   /* panel on the right side */
+  }
+}

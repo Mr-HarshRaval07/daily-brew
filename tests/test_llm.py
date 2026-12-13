@@ -96,6 +96,16 @@ class TestLLM(unittest.TestCase):
         fake_sleep.assert_called_once()
         self.assertEqual(len(FakeHandler.requests), 2)
 
+    def test_daily_quota_429_is_not_retried(self):
+        msg = "Generate content requests per day limit exceeded on Free Tier"
+        FakeHandler.replies = [(429, {"error": {"code": 429, "message": msg}})]
+        with mock.patch("llm.time.sleep") as fake_sleep:
+            with self.assertRaises(RuntimeError) as ctx:
+                llm.call_llm("s", "u")
+        self.assertIn("daily quota", str(ctx.exception))
+        fake_sleep.assert_not_called()
+        self.assertEqual(len(FakeHandler.requests), 1)
+
     def test_retry_when_server_hangs_up(self):
         # Real failure seen on the free tier: connection closed with no response.
         import http.client

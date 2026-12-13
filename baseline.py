@@ -34,7 +34,18 @@ def answer(question):
 
 if __name__ == "__main__":
     questions = [q.strip() for q in open("eval/questions.txt", encoding="utf-8") if q.strip()]
-    results = [answer(q) for q in questions]
-    # encoding="utf-8" added: on Windows the default (cp1252) cannot write ₹ with ensure_ascii=False.
-    json.dump(results, open("results_baseline.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-    print("done:", len(results), "questions")
+    # Resumable (added): the free tier allows ~20 big-model requests/day, so a run can stop
+    # midway. Keep answers already saved, ask only the missing questions, save after each one.
+    # Delete results_baseline.json to start a fresh run.
+    try:
+        saved = json.load(open("results_baseline.json", encoding="utf-8"))
+    except FileNotFoundError:
+        saved = []
+    by_question = {r["question"]: r for r in saved if r["question"] in questions}
+    for q in questions:
+        if q not in by_question:
+            by_question[q] = answer(q)
+            results = [by_question[x] for x in questions if x in by_question]  # question order
+            # encoding="utf-8" added: on Windows the default (cp1252) cannot write ₹ with ensure_ascii=False.
+            json.dump(results, open("results_baseline.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    print("done:", len(by_question), "questions")

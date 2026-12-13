@@ -99,6 +99,72 @@ TODO: fill in from the real hand scores, per question, with the reason.
 - **Retrieval fallback**: if BM25 finds nothing for an on-topic question, try more Hinglish
   vocabulary or send a larger slice of the KB instead of answering "not sure".
 
+## Part A: product page template + offer banner (`part-a/`)
+Plain HTML/CSS/JS, no build step and no packages.
+
+```powershell
+cd part-a
+python -m http.server 8001      # then open http://127.0.0.1:8001 (8000 is used by ui.py)
+node --test                     # 12 tests: banner dates, cart logic, product JSON shape (Node 18+)
+```
+- `?product=hazelnut-cold-brew` renders the second product: **same template, different JSON**.
+- `?today=YYYY-MM-DD` pretends it is that date. With the default dates (1–31 Dec 2026):
+  `?today=2026-12-15` shows the banner, `?today=2026-11-30` and `?today=2027-01-01` hide it.
+  Or edit `start`/`end`/`enabled` in `config/banner.json` and reload with Ctrl+F5.
+- Opening `index.html` by double-clicking won't work: browsers block `fetch()` of local JSON
+  files, so it needs a local server.
+
+| File | Role |
+|---|---|
+| `index.html` | empty template: banner slot, header, `<main>` |
+| `app.js` | loads `products/<id>.json` and renders every section with `textContent` (no HTML injection) |
+| `products/*.json` | all content: name, price, MRP, 3 benefits, ingredients, how to serve, 4 FAQs, reviews |
+| `products/index.json` | product list, used for the nav |
+| `config/banner.json` | banner text, code, `start`/`end` dates (whole days, IST), `enabled` switch |
+| `banner.js` | `isBannerActive()`: a pure function, tested in Node and used by the page |
+| `cart.js` | `addToCart()`, `setQuantity()`, `cartSubtotal()`, `cartCount()`, `parseCart()`: pure cart logic (max 10 per product), tested in Node |
+| `styles.css` | mobile-first (base = phone, `min-width: 768px` adds the two-column layout) |
+
+**Design choices**
+- The banner is `hidden` in the HTML and only shown when `isBannerActive()` says so, so a broken
+  config or a JS error means *no banner*, never a stale offer.
+- The banner dates are whole days in India time, so 31 Dec 20:00 UTC (already 1 Jan in India) is
+  outside the offer. A test covers this.
+- The discount %, savings, price per bottle and average rating are computed from the data, not typed in.
+- **Flavour picker**: cards built from `products/index.json`; each flavour is a real link
+  (`?product=...`), so it can be shared or bookmarked and works with the browser's Back button.
+- **Working cart**: quantity stepper (1–10), live total on the button ("Add to cart · ₹1,620"),
+  count in the header saved in `localStorage`, and a confirmation toast. Tapping the cart opens a
+  panel (bottom sheet on phones, side panel on desktop, native `<dialog>` so Esc and focus work)
+  with +/−, Remove, subtotal, shipping (free from ₹499, else ₹49) and a BREW15 hint, using the
+  same rules as the Part B knowledge base. A real checkout is out of scope.
+- **Catalogue = `products/index.json`**: removing a product from it hides it from the flavour
+  picker, and its URL shows "This product isn't available" with links to what is listed,
+  instead of an error. I checked this by removing Hazelnut from the list.
+- **Mobile-first UX**: on phones the quantity and "Add to cart" sit in a bar fixed to the bottom of
+  the screen (reachable with a thumb at any scroll position); from 768 px it moves into the product column.
+- **Accessibility**:
+  - WCAG AA colour contrast, visible keyboard focus, "Skip to product" link, touch targets of at
+    least 44 px.
+  - Stars read as "Rated 4.7 out of 5", cart updates announced through a `role="status"` region,
+    labelled quantity buttons.
+  - FAQs use native `<details>`, which works with the keyboard and needs no JS.
+  - Honours "reduce motion".
+- Product facts match the Part B knowledge base (prices, ingredients, 150 mg caffeine, BREW15
+  conditions, "consult your doctor").
+- Checked in Edge emulating a 375 px phone (a DevTools-protocol script clicked the real buttons): no horizontal scroll, cart count 0 → 3 after adding, banner hidden with `?today=2027-01-05`.
+
+**Bonus: releasing it safely on a live store**
+1. **Preview first**: deploy to a preview URL or an unpublished theme, and check it on a real phone
+   and a desktop, plus both products.
+2. **Test**: run `node --test`, validate the JSON, check the banner with `?today=` before, during
+   and after the offer dates, and check that totals still match the cart.
+3. **Release small**: ship content (JSON) changes separately from template changes, ideally at a
+   quiet hour, and watch errors and conversion for the first hour.
+4. **Undo fast**: keep the previous version deployed and ready to switch back to (or revert the
+   commit). For a bad offer, set `"enabled": false` in `banner.json`, which hides it at once with
+   no code change.
+
 ## AI usage
 See `AGENTS.md` (instructions given to the AI tool), `ai-logs/` (session transcripts) and
 `AI_NOTES.md`.

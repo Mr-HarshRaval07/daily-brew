@@ -87,10 +87,14 @@ def post_with_retries(url, api_key, body):
             with urllib.request.urlopen(request, timeout=120) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            retryable = e.code == 429 or e.code >= 500
+            detail = e.read().decode("utf-8", errors="replace")
+            # A per-minute 429 clears after a short wait; a per-DAY quota does not, so
+            # retrying it only wastes time.
+            daily_limit = e.code == 429 and ("per day" in detail.lower() or "perday" in detail.lower())
+            retryable = (e.code == 429 or e.code >= 500) and not daily_limit
             if not retryable or attempt == max_retries:
-                detail = e.read().decode("utf-8", errors="replace")[:500]
-                raise RuntimeError(f"HTTP {e.code} from provider: {detail}") from None
+                hint = " [daily quota used up: wait for the reset, retrying won't help]" if daily_limit else ""
+                raise RuntimeError(f"HTTP {e.code} from provider{hint}: {detail[:500]}") from None
             reason = f"HTTP {e.code}"
         except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
             # ConnectionError covers http.client.RemoteDisconnected (server hung up

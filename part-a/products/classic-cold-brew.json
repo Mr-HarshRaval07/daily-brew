@@ -1,0 +1,72 @@
+{
+  "id": "classic-cold-brew",
+  "name": "Daily Brew Classic Cold Brew",
+  "tagline": "Smooth, strong, nothing added. Just coffee and water, steeped cold for up to 16 hours.",
+  "pack": "200 ml × 6 pack",
+  "units": 6,
+  "price": 540,
+  "mrp": 600,
+  "color": "#3b2416",
+  "badges": [
+    "Vegan",
+    "No added sugar",
+    "No preservatives"
+  ],
+  "benefits": [
+    {
+      "title": "Smooth, low bitterness",
+      "text": "Steeped cold for 12–16 hours, so it tastes rich without the harsh edge of hot coffee."
+    },
+    {
+      "title": "Ready in seconds",
+      "text": "Open, pour over ice and drink. No machine, no mess."
+    },
+    {
+      "title": "Clean label",
+      "text": "Just coffee and water. Nothing else."
+    }
+  ],
+  "ingredients": "Coffee, water.",
+  "caffeine": "About 150 mg caffeine per 200 ml bottle.",
+  "how_to_serve": [
+    "Shake the bottle well.",
+    "Pour over a glass full of ice.",
+    "Drink it black, or add milk, oat milk or a little sugar syrup to taste."
+  ],
+  "faqs": [
+    {
+      "q": "How long does it last after opening?",
+      "a": "Keep it refrigerated at 2–6°C and finish it within 7 days of opening."
+    },
+    {
+      "q": "How long does an unopened bottle last?",
+      "a": "60 days from the manufacturing date when refrigerated. Check the best-before date on the cap."
+    },
+    {
+      "q": "Is it sweetened?",
+      "a": "No. Classic Cold Brew has no added sugar; it contains only coffee and water."
+    },
+    {
+      "q": "Can I drink it during pregnancy?",
+      "a": "Our products are food, not medicine. For pregnancy, heart conditions or medication questions, please consult your doctor."
+    }
+  ],
+  "reviews": [
+    {
+      "name": "Ananya, Bengaluru",
+      "rating": 5,
+      "text": "Finally a cold brew that isn't sour. I keep a pack in the office fridge."
+    },
+    {
+      "name": "Karthik, Chennai",
+      "rating": 4,
+      "text": "Strong and smooth. Wish there was a bigger bottle."
+    },
+    {
+      "name": "Priya, Pune",
+      "rating": 5,
+      "text": "Great with oat milk. Delivery took 4 days."
+    }
+  ],
+  "delivery": "Ships in 1–2 business days · Free shipping above ₹499"
+}

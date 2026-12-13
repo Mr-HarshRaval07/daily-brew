@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "text": "Flat 15% off with code BREW15 on orders above ₹999",
+  "code": "BREW15",
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "utc_offset": "+05:30"
+}

@@ -1,0 +1,72 @@
+{
+  "id": "hazelnut-cold-brew",
+  "name": "Daily Brew Hazelnut Cold Brew",
+  "tagline": "Our cold brew with natural hazelnut and a light touch of cane sugar.",
+  "pack": "200 ml × 6 pack",
+  "units": 6,
+  "price": 600,
+  "mrp": 660,
+  "color": "#8a5a2b",
+  "badges": [
+    "Vegan",
+    "Dairy-free",
+    "No preservatives"
+  ],
+  "benefits": [
+    {
+      "title": "Nutty and lightly sweet",
+      "text": "Natural hazelnut flavour with just 8 g of cane sugar per bottle."
+    },
+    {
+      "title": "Café taste at home",
+      "text": "Tastes like a hazelnut iced coffee, straight from the fridge."
+    },
+    {
+      "title": "Same kick as Classic",
+      "text": "About 150 mg caffeine per bottle."
+    }
+  ],
+  "ingredients": "Coffee, water, natural hazelnut flavour, cane sugar (8 g per bottle).",
+  "caffeine": "About 150 mg caffeine per 200 ml bottle.",
+  "how_to_serve": [
+    "Shake the bottle well.",
+    "Pour over ice.",
+    "Top up with cold milk for a hazelnut latte."
+  ],
+  "faqs": [
+    {
+      "q": "How long does it last after opening?",
+      "a": "Keep it refrigerated at 2–6°C and finish it within 7 days of opening."
+    },
+    {
+      "q": "How much sugar does it have?",
+      "a": "8 g of cane sugar per 200 ml bottle."
+    },
+    {
+      "q": "Does it contain nuts or dairy?",
+      "a": "It uses natural hazelnut flavour and contains no dairy. If you have an allergy, please check with your doctor before drinking."
+    },
+    {
+      "q": "Can I use coupon BREW15?",
+      "a": "Yes, BREW15 gives 15% off on orders above ₹999. It does not apply to subscriptions."
+    }
+  ],
+  "reviews": [
+    {
+      "name": "Rhea, Mumbai",
+      "rating": 5,
+      "text": "Tastes like my café order at a third of the price."
+    },
+    {
+      "name": "Arjun, Delhi",
+      "rating": 4,
+      "text": "Nice hazelnut flavour, not too sweet."
+    },
+    {
+      "name": "Sneha, Hyderabad",
+      "rating": 4,
+      "text": "Good with milk. A bit sweet black."
+    }
+  ],
+  "delivery": "Ships in 1–2 business days · Free shipping above ₹499"
+}
