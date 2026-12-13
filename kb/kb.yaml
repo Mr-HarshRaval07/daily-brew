@@ -1,0 +1,54 @@
+- id: kb-001
+  topic: storage
+  text: Keep Daily Brew cold brew refrigerated at 2–6°C. Once opened, finish within 7 days. Store coffee beans in an airtight container away from sunlight; use within 4 weeks of opening.
+- id: kb-002
+  topic: brewing
+  text: For cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain.
+- id: kb-003
+  topic: health-safety
+  text: Daily Brew products are food, not medicine. For pregnancy, heart conditions, or medication questions, advise the customer to consult their doctor. Never give medical advice.
+- id: kb-004
+  topic: orders
+  text: Orders ship in 1–2 business days. Delivery takes 3–7 business days depending on pin code. For order status, ask for the order number and hand over to the support team.
+- id: kb-005
+  topic: caffeine
+  text: One 200 ml bottle of Daily Brew cold brew has about 150 mg caffeine. One cup of our instant coffee has about 60 mg.
+- id: kb-006
+  topic: storage
+  text: Unopened Daily Brew cold brew bottles stay fresh for 60 days from the manufacturing date when kept refrigerated; check the best-before date on the cap. Do not freeze the bottles. Unopened instant coffee jars last 18 months in a cool, dry place.
+- id: kb-007
+  topic: brewing
+  text: For Daily Brew instant coffee, stir 1 teaspoon (about 2 g) into 150 ml of hot water at around 85–90°C, not boiling. For iced coffee, dissolve it in a little warm water first, then add cold milk and ice.
+- id: kb-008
+  topic: brewing
+  text: Grind size depends on the brewing method. Use a coarse grind for cold brew and French press, medium for pour-over and filter, and fine for espresso and moka pot. Our coffee beans are sold whole or ground (coarse, medium or fine) at no extra cost.
+- id: kb-009
+  topic: brewing
+  text: Daily Brew cold brew bottles are ready to drink. Serve chilled over ice, or add milk, oat milk or a little sugar syrup to taste. Shake the bottle well before pouring.
+- id: kb-010
+  topic: products
+  text: The Daily Brew range includes Classic Cold Brew 200 ml × 6 for ₹540, Hazelnut Cold Brew 200 ml × 6 for ₹600, Arabica Coffee Beans 250 g for ₹450, and Instant Coffee 100 g jar for ₹350.
+- id: kb-011
+  topic: products
+  text: Classic Cold Brew contains only coffee and water, with no added sugar. Hazelnut Cold Brew contains coffee, water, natural hazelnut flavour and 8 g of cane sugar per bottle. All Daily Brew products are vegan, dairy-free and contain no preservatives.
+- id: kb-012
+  topic: caffeine
+  text: Hazelnut Cold Brew has about 150 mg caffeine per 200 ml bottle, the same as Classic. A cup brewed from our coffee beans has about 80–100 mg depending on strength. Daily Brew does not currently sell decaf coffee.
+- id: kb-013
+  topic: offers
+  text: Coupon BREW15 gives 15% off on orders above ₹999. It cannot be used on subscriptions or combined with other coupons, and only one coupon applies per order.
+- id: kb-014
+  topic: subscriptions
+  text: Daily Brew subscriptions deliver your chosen products every month at 10% off the regular price. You can pause, skip a month or cancel anytime from your account, as long as you do it before the next billing date.
+- id: kb-015
+  topic: orders
+  text: Shipping is free on orders of ₹499 and above; below that a ₹49 shipping fee applies. Cash on delivery is available for orders up to ₹3,000 with a ₹40 COD fee. We accept UPI, cards, net banking and wallets.
+- id: kb-016
+  topic: orders
+  text: Orders can be cancelled for free from your account or by contacting support before they are shipped. Once an order has shipped it cannot be cancelled; you can refuse the delivery and the refund is processed after it returns to us.
+- id: kb-017
+  topic: returns
+  text: Because our products are food, opened or delivered items cannot be returned unless they arrive damaged, leaking, expired or wrong. Report these within 48 hours of delivery with photos, and we will send a free replacement or a full refund. Refunds reach the original payment method within 5–7 business days; COD refunds are sent to your bank account or UPI.
+- id: kb-018
+  topic: support
+  text: Daily Brew delivers only within India and does not ship internationally. Customer support is available Monday to Saturday, 9 am to 7 pm IST, by email at support@dailybrew.example or WhatsApp chat on our website. Email replies are sent within 24 hours.

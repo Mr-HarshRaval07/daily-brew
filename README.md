@@ -1,0 +1,104 @@
+# Daily Brew: Brew Buddy cost optimization
+
+Brew Buddy is the support assistant of Daily Brew, a made-up Indian coffee brand. The baseline
+pastes the whole knowledge base into every prompt and always uses the big model. This project
+makes it cheaper without making answers worse, and measures the result.
+
+## Run it in under 5 minutes (Windows PowerShell)
+```powershell
+pip install -r requirements.txt          # only dependency: pyyaml
+copy .env.example .env                   # then set LLM_API_KEY (free Gemini key)
+python -m unittest discover tests        # offline, no key needed
+python baseline.py                       # -> results_baseline.json
+python brew_buddy.py                     # -> results_mine.json
+# score each answer good/bad in eval/scores.csv using eval/expected.md
+python report.py                         # prints the results table
+python brew_buddy.py "How do I make cold brew at home?"   # one quick question
+python ui.py                             # test page at http://127.0.0.1:8000
+```
+
+## Manual test UI and endpoint
+`python ui.py` starts a local page at http://127.0.0.1:8000 (port: `UI_PORT` in `.env`). It shows
+the answer plus route, model, KB ids, tokens and latency. The page calls a JSON endpoint you can
+also use directly:
+```powershell
+Invoke-RestMethod -Uri http://127.0.0.1:8000/api/ask -Method Post -ContentType "application/json" -Body '{"question": "Is shipping free?"}'
+```
+It is for manual testing only: one local user, no authentication, not used in the measurements.
+
+## Results
+TODO: paste the real `python report.py` output here. These numbers will come only from real runs.
+
+Ran on the Gemini free tier (₹0 spent). The costs show what the same traffic would cost at
+paid rates.
+
+### Models and prices
+| Role | Model | USD / 1M input | USD / 1M output (incl. thinking) |
+|---|---|---|---|
+| BIG | gemini-3.8-flash | 0.75 (introductory until 2026-12-31, then 1.50) | 3.75 (then 7.50) |
+| SMALL | gemini-3.5-flash-lite | 0.30 | 2.50 |
+
+Prices are from Google's pricing page, checked 2026-12-10. USD_TO_INR = 85. TODO: re-check them before the final run.
+
+### Cost formula
+```
+cost_usd               = (input_tokens × price_in + output_tokens × price_out) / 1,000,000
+                         (price of the model that answered; skip-llm = 0)
+₹ per 1,000 questions  = mean(cost_usd) × 1000 × USD_TO_INR
+```
+Token counts come from the provider's `usage` field. Gemini 3 bills thinking tokens as output, so
+`output_tokens = max(completion_tokens, total_tokens − prompt_tokens)`. That counts thinking
+exactly once.
+
+## What I changed and why (`brew_buddy.py`)
+Each question goes through three steps, in this order:
+
+1. **Skip the LLM for order-status questions** (regex). The KB says to ask for the order number
+   and hand over to support, so an LLM adds nothing there. Those questions get a fixed reply
+   that costs 0 tokens and takes about 0 s. The patterns need an order id (`DB\d{4,}`),
+   "track"/AWB, "where is my order", or an order word plus "not arrived" (English or Hinglish).
+   Policy questions like "How long does delivery take?" are deliberately not skipped.
+   *Limit:* a phrasing the patterns miss falls through to the LLM, which still answers
+   correctly, just at a cost.
+2. **BM25 retrieval, written from scratch.** Only the top 3 KB entries (score ≥ 1.0) go into the
+   prompt instead of the whole KB. Preprocessing is the same on both sides:
+   - lowercase, stopwords removed, a general Hinglish→English word map, a tiny suffix stemmer
+   - synonym expansion on the question side only
+
+   Health questions always get kb-003 (the "consult your doctor" rule) as a safety net.
+   *Why BM25:* it is cheap, has no dependencies, is explainable and works well on 18 short
+   entries. *Limits:* it only matches words, not meaning ("store in Mumbai" retrieves the
+   bean-*storage* entry), and Hinglish works only for words in the map. Savings grow with KB
+   size; with 18 entries the whole KB is still fairly small.
+3. **Model routing by rules.** Health questions (safety) and angry customers (tone matters) go to
+   the big model; everything else goes to the small one. There is no LLM classifier, so
+   routing itself costs nothing. *Limit:* a polite but complex question goes to the small model.
+
+The system prompt is the baseline's, imported unchanged; only `{kb}` differs.
+
+## Where mine is worse
+TODO: fill in from the real hand scores, per question, with the reason.
+
+## Supporting a second market (Dubai), not built
+- Keep one shared KB. Tag market-specific entries with `markets: [in]` or `[ae]`; entries with
+  no tag apply everywhere.
+- Add `markets/ae.yaml` for currency (AED), delivery times, support hours and languages.
+- Retrieval filters entries by market before running BM25, and the reply language follows the
+  customer's language.
+
+## What I'd do next with another week
+- **Bigger, harder test set**: 15 questions is too small to trust a few-point difference; I'd use
+  50–100 real (anonymised) customer messages and score them with a second person.
+- **LLM-as-judge**: grade answers automatically against `expected.md` and report how often it
+  agrees with my hand scores.
+- **Ablation**: measure each technique alone (skip-LLM / BM25 / routing) to show which one saves what.
+- **Lower thinking cost on the big model**: try `REASONING_EFFORT=low` for health/angry questions
+  and measure whether quality holds.
+- **Caching** for repeated questions (the fourth technique), and a real order lookup for
+  skip-LLM so it can give the status instead of only handing over.
+- **Retrieval fallback**: if BM25 finds nothing for an on-topic question, try more Hinglish
+  vocabulary or send a larger slice of the KB instead of answering "not sure".
+
+## AI usage
+See `AGENTS.md` (instructions given to the AI tool), `ai-logs/` (session transcripts) and
+`AI_NOTES.md`.
