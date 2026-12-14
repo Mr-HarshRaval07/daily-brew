@@ -191,12 +191,6 @@ body { padding-bottom: 84px; }   /* room so the bar never covers the end of the 
 .who { font-size: .85rem; }
 
 .footer { padding: 32px 16px; font-size: .8rem; color: var(--muted); display: grid; gap: .6rem; }
-.nowrap { white-space: nowrap; font-size: .95em; }
-.footer-date { margin: 0; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: .6rem .8rem; }
-.date-info { color: #1e3a8a; font-size: .82rem; line-height: 1.5; }   /* 9:1 contrast on #eff6ff */
-.date-info .line { display: block; }
-.date-info .hint { color: #1e40af; font-size: .95em; }
-.date-info code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .95em; }
 
 /* ---------- cart panel (native <dialog>) ---------- */
 .cart-dialog {
@@ -223,6 +217,24 @@ body { padding-bottom: 84px; }   /* room so the bar never covers the end of the 
 .totals { display: grid; grid-template-columns: 1fr auto; gap: .3rem; margin: 0; }
 .totals dd { margin: 0; text-align: right; }
 .totals .total { font-weight: 750; font-size: 1.1rem; }
+.coupon { display: flex; gap: .5rem; }
+.coupon input {
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 .85rem; font: inherit; text-transform: uppercase;
+  border: 1px solid #a8a29e; border-radius: 12px; background: var(--surface); color: var(--ink);
+}
+.coupon input::placeholder { text-transform: none; color: #78716c; }
+.btn-light { background: var(--surface); color: var(--ink); border-color: var(--ink); min-height: 48px; }
+.btn-light:hover { background: var(--soft); }
+.coupon-applied {
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap;
+  padding: .55rem .75rem; border-radius: 10px; background: var(--save-bg); color: var(--save); font-size: .9rem;
+}
+.coupon-applied.warn { background: #fff7ed; color: #9a3412; }
+.coupon-msg { font-size: .85rem; min-height: 0; }
+.coupon-msg:empty { display: none; }
+.coupon-msg.ok { color: var(--save); }
+.coupon-msg.err { color: #b91c1c; }
+.discount { color: var(--save); font-weight: 650; }
 .cart-hint { font-size: .85rem; color: var(--save); background: var(--save-bg); padding: .55rem .75rem; border-radius: 10px; }
 
 /* ---------- toast ---------- */

@@ -4,14 +4,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addToCart, cartCount, parseCart } from "./lib/cart.js";
 import { isBannerActive } from "./lib/banner.js";
-import { productUrl } from "./lib/format.js";
+import { productUrl, toIsoDay } from "./lib/format.js";
 import Header from "./components/Header.jsx";
 import OfferBanner from "./components/OfferBanner.jsx";
 import ProductHero from "./components/ProductHero.jsx";
 import ProductDetails from "./components/ProductDetails.jsx";
 import CartDialog from "./components/CartDialog.jsx";
 import NotFound from "./components/NotFound.jsx";
-import DateInfo from "./components/DateInfo.jsx";
 
 const CART_KEY = "dailybrew-cart";
 const DEFAULT_PRODUCT = "classic-cold-brew";
@@ -20,10 +19,10 @@ const DEFAULT_PRODUCT = "classic-cold-brew";
 const params = new URLSearchParams(location.search);
 // Also accept it when typed after the #, e.g. "#reviews?today=2027-01-01" (an easy mistake to make).
 const hashParams = new URLSearchParams(location.hash.split("?")[1] || "");
-const today = params.get("today") || hashParams.get("today");
+const rawToday = params.get("today") || hashParams.get("today");
+const today = toIsoDay(rawToday);                    // null if missing or not a real date
+if (rawToday && !today) console.warn(`Ignoring ?today=${rawToday}: not a real date (use YYYY-MM-DD).`);
 const now = today ? new Date(`${today}T12:00:00+05:30`) : new Date();
-// The date the page is using, as YYYY-MM-DD in India time (for the footer line).
-const dayShown = today || new Date(now.getTime() + 330 * 60000).toISOString().slice(0, 10);
 
 const productFromUrl = () => new URLSearchParams(location.search).get("product") || DEFAULT_PRODUCT;
 
@@ -41,6 +40,7 @@ export default function App() {
   const [status, setStatus] = useState("loading");    // loading | ready | not-found | error
   const [cart, setCart] = useState(() => parseCart(localStorage.getItem(CART_KEY)));
   const [cartOpen, setCartOpen] = useState(false);
+  const [couponCode, setCouponCode] = useState("");   // applied coupon (one per order), "" = none
   const [toast, setToast] = useState("");
   const toastTimer = useRef();
 
@@ -125,16 +125,12 @@ export default function App() {
       </main>
 
       <footer className="footer container">
-        {banner && (
-          <DateInfo className="footer-date" label={today ? "Test date" : "Today"} day={dayShown} banner={banner}
-                    active={isBannerActive(banner, now)}
-                    hint={<>Test another date: add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL</>} />
-        )}
         <p>Daily Brew is a made-up brand for a take-home assignment. Checkout is not part of this demo.</p>
       </footer>
 
       {catalogue && (
         <CartDialog open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setCart={setCart}
+                    offer={banner} now={now} couponCode={couponCode} setCouponCode={setCouponCode}
                     catalogue={catalogue} onToast={showToast} />
       )}
       <div className={toast ? "toast show" : "toast"} role="status" aria-live="polite">{toast}</div>

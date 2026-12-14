@@ -34,3 +34,8 @@ Format: date | area | what happened | how it was caught | fix
   shows "No longer available", and the Hazelnut URL shows "not available". No crash.
 - Asked for the date to be visible: the banner now shows "Ends 31 Dec 2026", the footer shows today's
   date + offer dates + banner shown/hidden, and ?today= adds a "Test date" strip under the header.
+- AI MISTAKE (added to AI_NOTES as #4): after I typed a test date the banner hid, but the cart
+  still said "use BREW15", because the cart hint ignored the offer dates. My typo 2026-14-12
+  (month 14) also silently hid the offer. Fixed: the cart uses the same date check, there's a real
+  coupon box (coupon.js + tests), and ?today= is validated. I asked to remove the date strip and
+  footer box (they looked bad).

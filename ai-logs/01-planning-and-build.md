@@ -1,6 +1,6 @@
 # AI session log 01: planning and build (Claude Code)
 
-Raw session log of building this project with Claude Code, 2026-12-13 10:47 UTC → 2026-12-14 13:59 UTC.
+Raw session log of building this project with Claude Code, 2026-12-13 10:47 UTC → 2026-12-14 14:07 UTC.
 
 How this file was made: converted by a small script from Claude Code's own session log (`.jsonl`).
 Kept: every user message, every assistant reply, every tool call and its result (long ones
@@ -14152,6 +14152,952 @@ strip: await ev("!!document.querySelector('.test-note')"), footer: await ev("doc
 ````
 cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && python -m unittest discover tests 2>&1 | tail -1; git diff --quiet part-a/public && echo "JSON untouched"; S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad" && PYTHONIOENCODING=utf-8 python "$S/export_log.py" "C:/Users/Harsh/.claude/projects/c--Users-Harsh-OneDrive-Desktop-CoffeeBrew/[REDACTED-ID].jsonl" ai-logs/01-planning-and-build.md | tail -1; n=0; while IFS= read -r v; do [ -n "$v" ] && c=$(grep -cF -- "$v" ai-logs/01-planning-and-build.md) && n=$((n+c)); done < "$S/private_values.txt"; echo "private hits: $n"; grep -cE "AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9_-]{10,}|[REDACTED]|[REDACTED]" ai-logs/01-planning-and-build.md; git add -A part-a README.md ai-logs/01-planning-and-build.md && git commit -q -F - <<'EOF'
 Part A: remove the ?today= strip under the header (date stays in the footer)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+git push origin master 2>&1 | tail -1; git status -sb | head -1
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+OK
+JSON untouched
+wrote ai-logs/01-planning-and-build.md - 65 user messages, 178 assistant messages
+private hits: 0
+0
+   a82bf54..8a03941  master -> master
+## master...origin/master
+````
+
+</details>
+
+## Claude
+
+I removed the blue strip and pushed the change to GitHub (commit a82bf54 → 8a03941). Reload the page and it's gone: the header now goes straight into the product, as before.
+
+The date can still be checked in the small box in the footer, below the reviews:
+- With your test URL it says "Test date: 4 Apr 2027 · Banner hidden".
+- Without `?today=` it says "Today: 14 Dec 2026 · Banner shown".
+
+I checked four URLs in the browser:
+- **Test date after the `#`** (your URL) and **test date before the `#`**: banner hidden, no strip, and the footer shows the test date.
+- **`?today=2026-12-15`** and **no test date**: banner shown.
+
+There were no errors. All tests pass, the product JSON files are unchanged, and the README is updated.
+
+**For the video:** after typing `?today=2027-01-01`, point out that the banner at the top has disappeared. If you want to show proof, scroll to the footer, where it says "Banner hidden".
+
+## User
+
+[attached screenshot]
+
+in the header it first showed that offer existed after i change date i goes wrong fix everything immediately and also add option to add coupon in the cart or checkout
+
+## Claude
+
+Two things went wrong, and I'll fix both:
+1. **`today=2026-14-12` isn't a valid date.** The format is year-month-day, and there's no month 14, so the page treated the date as broken and hid the banner. Fix: an invalid `?today=` will be ignored, with real today used instead and a footer note giving the right format. The page will also accept `14-12-2026` (day-month-year), the way dates are usually written in India.
+2. **The cart said "You can use code BREW15" even when the offer wasn't active.** Fix: the cart will follow the same offer dates as the banner.
+
+I'll also add a **coupon box in the cart**. It applies BREW15 using the knowledge-base rules (15% off above ₹999, only during the offer dates), with clear messages for wrong, expired or too-small orders.
+
+<details><summary>Tool: Bash — Locate today handling and BREW15 KB rule</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && grep -n "today\|CartDialog\|dayShown" src/App.jsx && grep -n "subscription\|BREW15" ../kb/kb.yaml
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+12:import CartDialog from "./components/CartDialog.jsx";
+19:// ?today=2027-01-05 pretends it is that date (to demo the banner hiding itself).
+21:// Also accept it when typed after the #, e.g. "#reviews?today=2027-01-01" (an easy mistake to make).
+23:const today = params.get("today") || hashParams.get("today");
+24:const now = today ? new Date(`${today}T12:00:00+05:30`) : new Date();
+26:const dayShown = today || new Date(now.getTime() + 330 * 60000).toISOString().slice(0, 10);
+90:    history.pushState(null, "", productUrl(id, today));
+117:        {status === "not-found" && <NotFound catalogue={catalogue} today={today} onNavigate={navigate} />}
+120:            <ProductHero key={product.id} product={product} catalogue={catalogue} today={today}
+129:          <DateInfo className="footer-date" label={today ? "Test date" : "Today"} day={dayShown} banner={banner}
+131:                    hint={<>Test another date: add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL</>} />
+137:        <CartDialog open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setCart={setCart}
+39:  text: Coupon BREW15 gives 15% off on orders above ₹999. It cannot be used on subscriptions or combined with other coupons, and only one coupon applies per order.
+41:  topic: subscriptions
+42:  text: Daily Brew subscriptions deliver your chosen products every month at 10% off the regular price. You can pause, skip a month or cancel anytime from your account, as long as you do it before the next billing date.
+````
+
+</details>
+
+## Claude
+
+Writing the coupon logic as pure functions with tests, then wiring it into the cart:
+
+<details><summary>Tool: Bash — Add coupon logic, date parsing, tests, config fields</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && cat > src/lib/coupon.js <<'EOF'
+// coupon.js: checks a coupon code against the offer in config/banner.json. Pure function (no DOM),
+// tested in tests/coupon.test.js. Rules follow the Part B knowledge base (kb-013):
+// BREW15 = 15% off orders ABOVE ₹999, one coupon per order, and (here) only while the offer is live.
+import { isBannerActive } from "./banner.js";
+
+// Returns { ok, discount, reason, needed }:
+//   reason "ok" | "empty" | "invalid" | "inactive" | "minimum"; needed = rupees still to add for "minimum".
+export function checkCoupon(input, subtotal, offer, now = new Date()) {
+  const code = String(input ?? "").trim().toUpperCase();
+  if (!code) return { ok: false, discount: 0, reason: "empty" };
+  if (!offer || !offer.code || code !== String(offer.code).toUpperCase()) {
+    return { ok: false, discount: 0, reason: "invalid" };
+  }
+  if (!isBannerActive(offer, now)) return { ok: false, discount: 0, reason: "inactive" };
+  const min = offer.min_order ?? 999;
+  const percent = offer.percent ?? 15;
+  if (!(subtotal > min)) return { ok: false, discount: 0, reason: "minimum", needed: min - subtotal + 1 };
+  return { ok: true, discount: Math.round((subtotal * percent) / 100), reason: "ok" };
+}
+EOF
+cat > tests/coupon.test.js <<'EOF'
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkCoupon } from "../src/lib/coupon.js";
+
+const offer = { enabled: true, code: "BREW15", percent: 15, min_order: 999, start: "2026-12-01", end: "2026-12-31", utc_offset: "+05:30" };
+const inOffer = new Date("2026-12-15T12:00:00+05:30");
+const after = new Date("2027-01-01T12:00:00+05:30");
+
+test("BREW15 gives 15% off above ₹999 during the offer (any letter case)", () => {
+  assert.deepEqual(checkCoupon("brew15 ", 1080, offer, inOffer), { ok: true, discount: 162, reason: "ok" });
+});
+
+test("₹999 exactly is not 'above ₹999'; says how much more to add", () => {
+  const r = checkCoupon("BREW15", 999, offer, inOffer);
+  assert.equal(r.reason, "minimum");
+  assert.equal(r.needed, 1);
+  assert.equal(checkCoupon("BREW15", 540, offer, inOffer).needed, 460);
+});
+
+test("outside the offer dates, or with the offer disabled, the code does not work", () => {
+  assert.equal(checkCoupon("BREW15", 1080, offer, after).reason, "inactive");
+  assert.equal(checkCoupon("BREW15", 1080, { ...offer, enabled: false }, inOffer).reason, "inactive");
+});
+
+test("unknown or empty codes are rejected without a discount",
+… [1945 more characters truncated]
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{
+  "enabled": true,
+  "text": "Flat 15% off with code BREW15 on orders above ₹999",
+  "code": "BREW15",
+  "percent": 15,
+  "min_order": 999,
+  "start": "2026-12-01",
+  "end": "2026-12-31",
+  "utc_offset": "+05:30"
+}
+ℹ pass 20
+ℹ fail 0
+````
+
+</details>
+
+## Claude
+
+The logic is in place and 20 tests pass. Now wiring it into the app and the cart panel:
+
+<details><summary>Tool: Bash — Wire date validation and coupon state into App</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && python - <<'EOF'
+p="src/App.jsx"; s=open(p,encoding="utf-8").read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1,a[:60]; s=s.replace(a,b)
+rep('''const today = params.get("today") || hashParams.get("today");
+const now = today ? new Date(`${today}T12:00:00+05:30`) : new Date();''',
+'''const rawToday = params.get("today") || hashParams.get("today");
+const today = toIsoDay(rawToday);                    // null if missing or not a real date
+const badToday = Boolean(rawToday) && !today;        // e.g. 2026-14-12: ignored, real today is used
+const now = today ? new Date(`${today}T12:00:00+05:30`) : new Date();''')
+rep('import { productUrl } from "./lib/format.js";','import { productUrl, toIsoDay } from "./lib/format.js";')
+rep('''  const [cartOpen, setCartOpen] = useState(false);''','''  const [cartOpen, setCartOpen] = useState(false);
+  const [couponCode, setCouponCode] = useState("");   // applied coupon (one per order), "" = none''')
+rep('''                    hint={<>Test another date: add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL</>} />''',
+'''                    hint={badToday
+                      ? <>Ignored <code className="nowrap">?today={rawToday}</code>: not a real date. Use YYYY-MM-DD, e.g. <code className="nowrap">2026-12-14</code></>
+                      : <>Test another date: add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL</>} />''')
+rep('''        <CartDialog open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setCart={setCart}''',
+'''        <CartDialog open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setCart={setCart}
+                    offer={banner} now={now} couponCode={couponCode} setCouponCode={setCouponCode}''')
+open(p,"w",encoding="utf-8").write(s)
+EOF
+sed -n '/<CartDialog/,/\/>/p' src/App.jsx
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+<CartDialog open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} setCart={setCart}
+                    offer={banner} now={now} couponCode={couponCode} setCouponCode={setCouponCode}
+                    catalogue={catalogue} onToast={showToast} />
+````
+
+</details>
+
+<details><summary>Tool: Write — c:\Users\Harsh\OneDrive\Desktop\CoffeeBrew\part-a\src\components\CartDialog.jsx</summary>
+
+````
+file: c:\Users\Harsh\OneDrive\Desktop\CoffeeBrew\part-a\src\components\CartDialog.jsx
+
+// Cart panel: native <dialog> (Esc closes it and keyboard focus stays inside).
+// Bottom sheet on phones, side panel from 768 px (see styles.css).
+// Coupon: one code per order, checked by checkCoupon() against the offer in config/banner.json.
+import { useEffect, useRef, useState } from "react";
+import { cartCount, cartSubtotal, MAX_QTY, setQuantity } from "../lib/cart.js";
+import { checkCoupon } from "../lib/coupon.js";
+import { isBannerActive } from "../lib/banner.js";
+import { FREE_SHIPPING_FROM, SHIPPING_FEE, formatDay, rupees, safeColor } from "../lib/format.js";
+
+// What to tell the customer for each checkCoupon() result.
+function couponMessage(result, code, offer) {
+  switch (result.reason) {
+    case "ok": return `${code} applied: you save ${rupees(result.discount)}.`;
+    case "empty": return "Please enter a code.";
+    case "invalid": return `"${code}" isn't a valid code.`;
+    case "inactive": return offer?.code
+      ? `${offer.code} works only from ${formatDay(offer.start)} to ${formatDay(offer.end)}.`
+      : "This code isn't active right now.";
+    case "minimum": return `${code} needs an order above ${rupees(offer.min_order ?? 999)}. Add ${rupees(result.needed)} more.`;
+    default: return "";
+  }
+}
+
+export default function CartDialog({ open, onClose, cart, setCart, catalogue, onToast,
+                                     offer, now, couponCode, setCouponCode }) {
+  const ref = useRef(null);
+  const [input, setInput] = useState("");
+  const [message, setMessage] = useState(null);   // { text, ok } after pressing Apply
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  const byId = Object.fromEntries(catalogue.map((p) => [p.id, p]));
+  const prices = Object.fromEntries(catalogue.map((p) => [p.id, p.price]));
+  const subtotal = cartSubtotal(cart, prices);
+  const shipping = subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;   // based on the subtotal
+  const change = (id, qty) => setCart((c) => setQuantity(c, id, qty));
+
+  // The applied code is checked again on every change (e.g. quantity lowered below ₹999).
+  const applied = couponCode ? checkCoupon(couponCode, subtotal, offer, now) : null;
+  const discount = applied?.ok ? applied.discount : 0;
+  const offerLive = Boolean(offer) && isBannerActive(offer, now);
+
+  function apply(e) {
+    e.preventDefault();
+    const code = input.trim().toUpperCase();
+    const result = checkCo
+… [4703 more characters truncated]
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+The file c:\Users\Harsh\OneDrive\Desktop\CoffeeBrew\part-a\src\components\CartDialog.jsx has been updated successfully. (file state is current in your context — no need to Read it back)
+````
+
+</details>
+
+## Claude
+
+Now the styles for the coupon box:
+
+<details><summary>Tool: Bash — Add coupon styles, test, build</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && python - <<'EOF'
+p="src/styles.css"; s=open(p,encoding="utf-8").read()
+a=".cart-hint {"
+b=""".coupon { display: flex; gap: .5rem; }
+.coupon input {
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 .85rem; font: inherit; text-transform: uppercase;
+  border: 1px solid #a8a29e; border-radius: 12px; background: var(--surface); color: var(--ink);
+}
+.coupon input::placeholder { text-transform: none; color: #78716c; }
+.btn-light { background: var(--surface); color: var(--ink); border-color: var(--ink); min-height: 48px; }
+.btn-light:hover { background: var(--soft); }
+.coupon-applied {
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap;
+  padding: .55rem .75rem; border-radius: 10px; background: var(--save-bg); color: var(--save); font-size: .9rem;
+}
+.coupon-applied.warn { background: #fff7ed; color: #9a3412; }
+.coupon-msg { font-size: .85rem; min-height: 0; }
+.coupon-msg:empty { display: none; }
+.coupon-msg.ok { color: var(--save); }
+.coupon-msg.err { color: #b91c1c; }
+.discount { color: var(--save); font-weight: 650; }
+.cart-hint {"""
+assert s.count(a)==1; s=s.replace(a,b); open(p,"w",encoding="utf-8").write(s)
+EOF
+npm test 2>&1 | grep -E "^ℹ (pass|fail)"; npm run build 2>&1 | tail -1
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+ℹ pass 20
+ℹ fail 0
+[32m✓ built in 221ms[39m
+````
+
+</details>
+
+## Claude
+
+Now testing the full coupon flow and the date fixes in the browser:
+
+<details><summary>Tool: Bash — Start headless Edge</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --remote-debugging-port=9333 --user-data-dir="$S/edge-react" --no-first-run about:blank
+````
+
+</details>
+
+<details><summary>Tool: Write — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\check-coupon.mjs</summary>
+
+````
+file: C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\check-coupon.mjs
+
+// Coupon flow + ?today= validation, at 375 px, against the dev server on 8001.
+import { writeFileSync } from "node:fs";
+const OUT = process.argv[2];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let target;
+for (let i = 0; i < 20 && !target; i++) { try { target = await (await fetch("http://127.0.0.1:9333/json/new?about:blank", { method: "PUT" })).json(); } catch { await sleep(500); } }
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pending = new Map(); const errors = [];
+ws.addEventListener("message", (e) => { const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description);
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") errors.push(m.params.args.map((a) => a.value || a.description).join(" ")); });
+const send = (method, params = {}) => new Promise((res) => { const n = ++id; pending.set(n, res); ws.send(JSON.stringify({ id: n, method, params })); });
+const ev = async (x) => (await send("Runtime.evaluate", { expression: x, returnByValue: true, awaitPromise: true })).result.result?.value;
+const shot = async (name) => { const s = await send("Page.captureScreenshot", { format: "png" }); writeFileSync(`${OUT}/${name}.png`, Buffer.from(s.result.data, "base64")); };
+const open = async (q) => { await send("Page.navigate", { url: "about:blank" }); await sleep(150); await send("Page.navigate", { url: "http://127.0.0.1:8001/" + q }); await sleep(1500); };
+// Type into a React-controlled input and submit the coupon form.
+const applyCode = (code) => ev(`(async () => {
+  const i = document.querySelector('#coupon-input');
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, ${JSON.stringify(code)});
+  i.dispatchEvent(new Event('input', { bubbles: true }));
+  await new Promise(r => setTimeout(r, 50));
+  document.querySelector('.coupon button[type=submit]').click();
+  await new Promise(r => setTimeout(r, 150));
+  return true; })()`);
+const state = () => ev(`({
+  msg: document.querySelector('.coupon-msg')?.textContent || '',
+  applied: document.querySelector('.coupon-applied')?.innerText.replace(/\\n/g,' ') || null,
+  totals: document.querySelector('.totals')?.innerText.replace(/\\n/g,' | '),
+  hint: document.querySelector('.cart-hint')?.textContent || null,
+  checkou
+… [2019 more characters truncated]
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+Command running in background with ID: bg4hq63ew. Output is being written to: C:\Users\Harsh\AppData\Local\Temp\claude\58275cf555a1db1b\[REDACTED-ID]\tasks\bg4hq63ew.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+File created successfully at: C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\check-coupon.mjs (file state is current in your context — no need to Read it back)
+````
+
+</details>
+
+<details><summary>Tool: Bash — Run coupon and date browser check</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; node "$S/check-coupon.mjs" "$S/react-shots" > "$S/coupon.json"; PYTHONIOENCODING=utf-8 python -c "import json;print(json.dumps(json.load(open(r'$S/coupon.json',encoding='utf-8')),indent=1,ensure_ascii=False))"
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{
+ "start": {
+  "msg": "",
+  "applied": null,
+  "totals": "Subtotal | ₹1,080 | Shipping | Free | Total | ₹1,080",
+  "hint": "Use code BREW15 for 15% off.",
+  "checkout": "Checkout · ₹1,080"
+ },
+ "invalid": {
+  "msg": "\"FREE100\" isn't a valid code.",
+  "applied": null,
+  "totals": "Subtotal | ₹1,080 | Shipping | Free | Total | ₹1,080",
+  "hint": "Use code BREW15 for 15% off.",
+  "checkout": "Checkout · ₹1,080"
+ },
+ "applied": {
+  "msg": "BREW15 applied: you save ₹162.",
+  "applied": "BREW15 applied · −₹162 Remove code",
+  "totals": "Subtotal | ₹1,080 | Discount (BREW15) | −₹162 | Shipping | Free | Total | ₹918",
+  "hint": null,
+  "checkout": "Checkout · ₹918"
+ },
+ "belowMin": {
+  "msg": "BREW15 applied: you save ₹162.",
+  "applied": "BREW15 BREW15 needs an order above ₹999. Add ₹460 more. Remove code",
+  "totals": "Subtotal | ₹540 | Shipping | Free | Total | ₹540",
+  "hint": null,
+  "checkout": "Checkout · ₹540"
+ },
+ "backAbove": {
+  "msg": "BREW15 applied: you save ₹162.",
+  "applied": "BREW15 applied · −₹162 Remove code",
+  "totals": "Subtotal | ₹1,080 | Discount (BREW15) | −₹162 | Shipping | Free | Total | ₹918",
+  "hint": null,
+  "checkout": "Checkout · ₹918"
+ },
+ "removed": {
+  "msg": "Code removed.",
+  "applied": null,
+  "totals": "Subtotal | ₹1,080 | Shipping | Free | Total | ₹1,080",
+  "hint": "Use code BREW15 for 15% off.",
+  "checkout": "Checkout · ₹1,080"
+ },
+ "noHScroll": true,
+ "afterOffer_start": {
+  "msg": "",
+  "applied": null,
+  "totals": "Subtotal | ₹1,080 | Shipping | Free | Total | ₹1,080",
+  "hint": null,
+  "checkout": "Checkout · ₹1,080"
+ },
+ "afterOffer": {
+  "msg": "BREW15 works only from 1 Dec 2026 to 31 Dec 2026.",
+  "applied": null,
+  "totals": "Subtotal | ₹1,080 | Shipping | Free | Total | ₹1,080",
+  "hint": null,
+  "checkout": "Checkout · ₹1,080"
+ },
+ "?product=classic-cold-brew&today=2026-14-12#reviews": {
+  "banner": true,
+  "footer": "Today: 14 Dec 2026 · Banner shown / Offe
+… [522 more characters truncated]
+````
+
+</details>
+
+<details><summary>Tool: Bash — Fix coupon messages, remove footer date box, test, build</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && python - <<'EOF'
+import re
+p="src/components/CartDialog.jsx"; s=open(p,encoding="utf-8").read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1,a[:60]; s=s.replace(a,b)
+rep("""  const change = (id, qty) => setCart((c) => setQuantity(c, id, qty));
+""","""  const change = (id, qty) => setCart((c) => setQuantity(c, id, qty));
+
+  // An old "applied"/"invalid" message no longer fits once the cart total changes.
+  useEffect(() => { setMessage(null); }, [subtotal]);
+""")
+rep("""                <span>
+                  <strong>{couponCode}</strong>{" "}
+                  {applied.ok ? `applied · −${rupees(discount)}` : couponMessage(applied, couponCode, offer)}
+                </span>""","""                <span>
+                  {applied.ok
+                    ? <><strong>{couponCode}</strong> applied · −{rupees(discount)}</>
+                    : couponMessage(applied, couponCode, offer)}
+                </span>""")
+open(p,"w",encoding="utf-8").write(s)
+
+p="src/App.jsx"; s=open(p,encoding="utf-8").read()
+a=s.index("        {banner && (\n          <DateInfo"); b=s.index("        )}\n",a)+len("        )}\n")
+s=s[:a]+s[b:]
+s=s.replace('import DateInfo from "./components/DateInfo.jsx";\n','')
+s=re.sub(r"// The date the page is using, as YYYY-MM-DD in India time \(for the footer line\)\.\nconst dayShown = [^\n]*\n","",s)
+s=s.replace("""const badToday = Boolean(rawToday) && !today;        // e.g. 2026-14-12: ignored, real today is used
+""","""if (rawToday && !today) console.warn(`Ignoring ?today=${rawToday}: not a real date (use YYYY-MM-DD).`);
+""")
+open(p,"w",encoding="utf-8").write(s)
+
+p="src/styles.css"; s=open(p,encoding="utf-8").read()
+for pat in [r"\.footer-date \{[^}]*\}\n",r"\.date-info \{[^}]*\}[^\n]*\n",r"\.date-info \.line \{[^}]*\}\n",r"\.date-info \.hint \{[^}]*\}\n",r"\.date-info code \{[^}]*\}\n"]:
+    s,n=re.subn(pat,"",s); print(pat[:20],n)
+open(p,"w",encoding="utf-8").write(s)
+EOF
+git rm -q src/components/DateInfo.jsx 2>/dev/null || rm -f src/components/DateInfo.jsx; grep -n "DateInfo\|dayShown\|badToday\|footer-date\|date-info\|nowrap" -r src; npm test 2>&1 | grep -E "^ℹ (pass|fail)"; npm run build 2>&1 | tail -1
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+\.footer-date \{[^}] 1
+\.date-info \{[^}]*\ 1
+\.date-info \.line \ 1
+\.date-info \.hint \ 1
+\.date-info code \{[ 1
+src/styles.css:35:  clip: rect(0 0 0 0); white-space: nowrap;
+src/styles.css:56:.banner-ends { color: #d6d3d1; white-space: nowrap; }
+src/styles.css:194:.nowrap { white-space: nowrap; font-size: .95em; }
+ℹ pass 20
+ℹ fail 0
+[32m✓ built in 276ms[39m
+````
+
+</details>
+
+<details><summary>Tool: Bash — Drop unused style, show footer and date code</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && sed -i '/^\.nowrap { white-space: nowrap; font-size: \.95em; }$/d' src/styles.css && grep -c "\.nowrap" src/styles.css; sed -n '/<footer/,/<\/footer>/p' src/App.jsx; grep -n "rawToday\|toIsoDay" src/App.jsx
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+0
+      <footer className="footer container">
+        <p>Daily Brew is a made-up brand for a take-home assignment. Checkout is not part of this demo.</p>
+      </footer>
+7:import { productUrl, toIsoDay } from "./lib/format.js";
+22:const rawToday = params.get("today") || hashParams.get("today");
+23:const today = toIsoDay(rawToday);                    // null if missing or not a real date
+24:if (rawToday && !today) console.warn(`Ignoring ?today=${rawToday}: not a real date (use YYYY-MM-DD).`);
+[This command modified 1 file you've previously read: src\styles.css. Call Read before editing.]
+````
+
+</details>
+
+## Claude
+
+Re-running the coupon check and the full regression check:
+
+<details><summary>Tool: Bash — Rerun coupon check and full regression check</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; node "$S/check-coupon.mjs" "$S/react-shots" > "$S/coupon.json"; PYTHONIOENCODING=utf-8 python -c "
+import json;r=json.load(open(r'$S/coupon.json',encoding='utf-8'))
+for k in ['applied','belowMin','backAbove','afterOffer']: print(k, r[k]['applied'] or r[k]['msg'], '|', r[k]['msg'], '|', r[k]['totals'])
+for k in ['?product=classic-cold-brew&today=2026-14-12#reviews','?today=14-12-2026','?today=2027-01-01']: print(k, 'banner:', r[k]['banner'], 'footer box:', r[k]['footer'])
+print('errors', r['errors'])"; node "$S/check-react.mjs" "$S/react-shots" "C:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a/public" > "$S/final2.json"; PYTHONIOENCODING=utf-8 python -c "
+import json;r=json.load(open(r'$S/final2.json',encoding='utf-8'))
+for k in ['h1','price','counts','noHScroll','bannerToday','badge','totals','totalAfterPlus','afterRemove','switched','backButton','banner20270101','banner20261130','banner20261231','unknown','noHazel_classic','noHazel_picker','noHazel_cart','noHazel_url','emptyCatalogue','brokenCatalogue','desktopNoHScroll','jsErrors']: print(k,':',r.get(k))"; cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && git status --short part-a/public
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+KeyError: 'footer'
+applied BREW15 applied · −₹162 Remove code | BREW15 applied: you save ₹162. | Subtotal | ₹1,080 | Discount (BREW15) | −₹162 | Shipping | Free | Total | ₹918
+belowMin BREW15 needs an order above ₹999. Add ₹460 more. Remove code |  | Subtotal | ₹540 | Shipping | Free | Total | ₹540
+backAbove BREW15 applied · −₹162 Remove code |  | Subtotal | ₹1,080 | Discount (BREW15) | −₹162 | Shipping | Free | Total | ₹918
+afterOffer BREW15 works only from 1 Dec 2026 to 31 Dec 2026. | BREW15 works only from 1 Dec 2026 to 31 Dec 2026. | Subtotal | ₹1,080 | Shipping | Free | Total | ₹1,080
+h1 : Daily Brew Classic Cold Brew
+price : ₹540 MRP ₹600 Save ₹60
+counts : {'benefits': 3, 'faqs': 4, 'reviews': 3, 'steps': 3}
+noHScroll : True
+bannerToday : Flat 15% off with code BREW15 on orders above ₹999 · Ends 31 Dec 2026 Copy code
+badge : 2
+totals : Subtotal | ₹1,080 | Shipping | Free | Total | ₹1,080
+totalAfterPlus : ₹1,620
+afterRemove : Your cart is empty.
+switched : {'h1': 'Daily Brew Hazelnut Cold Brew', 'url': '?product=hazelnut-cold-brew', 'noReload': True}
+backButton : Daily Brew Classic Cold Brew
+banner20270101 : False
+banner20261130 : False
+banner20261231 : True
+unknown : {'h1': "This product isn't available", 'links': ['Classic', 'Hazelnut']}
+noHazel_classic : Daily Brew Classic Cold Brew
+noHazel_picker : False
+noHazel_cart : ['Classic Cold Brew /  / ₹540 each · 200 ml × 6 /  / ₹540 /  / − / 1 / + / Remove', 'hazelnut-cold-brew /  / No longer available /  / – /  / − / 2 / + / Remove']
+noHazel_url : {'h1': "This product isn't available", 'links': ['Classic']}
+emptyCatalogue : This product isn't available /  / There are no products to show right now. Please check back soon.
+brokenCatalogue : Sorry, the page could not load /  / Something went wrong on our side. Please try again in a moment. /  / Try again
+desktopNoHScroll : True
+jsErrors : ["SyntaxError: Expected pr
+… [183 more characters truncated]
+````
+
+</details>
+
+<details><summary>Tool: Bash — Show date-case results</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; PYTHONIOENCODING=utf-8 python -c "
+import json;r=json.load(open(r'$S/coupon.json',encoding='utf-8'))
+for k in ['?product=classic-cold-brew&today=2026-14-12#reviews','?today=14-12-2026','?today=2027-01-01']: print(k, 'banner shown:', r[k]['banner'], '| footer box present:', 'footer' in r[k])
+print('noHScroll', r['noHScroll'], 'errors', r['errors'])"
+````
+
+</details>
+
+<details><summary>Tool: Read — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\react-shots\c-applied.png</summary>
+
+````
+{
+ "file_path": "C:\\Users\\Harsh\\AppData\\Local\\Temp\\claude\\s\\211189861552\\scratchpad\\react-shots\\c-applied.png"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+?product=classic-cold-brew&today=2026-14-12#reviews banner shown: True | footer box present: False
+?today=14-12-2026 banner shown: True | footer box present: False
+?today=2027-01-01 banner shown: False | footer box present: False
+noHScroll True errors []
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+[image: screenshot]
+````
+
+</details>
+
+## Claude
+
+The cart looks right. Now the docs, starting with AI_NOTES. You asked me to record this AI error, so here's the current file:
+
+<details><summary>Tool: Bash — Read AI_NOTES mistakes section</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && sed -n 1,40p AI_NOTES.md
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+# AI_NOTES
+
+How I used and checked my AI coding tool (Claude Code) on this project. Every entry is a real
+event; the full sessions are in `ai-logs/`. The AI drafted these notes from the session on my
+request; I reviewed and approved them.
+
+## 3 times the AI got something wrong or sub-optimal
+
+### 1. The "Add to cart" button did nothing
+- **What the AI did:** It built the Part A product page with a big "Add to cart" button that had
+  no behaviour at all: a placeholder on the most important control of a product page.
+- **How I caught it:** I opened the page and clicked it. Nothing happened.
+- **How I fixed it:** I asked for a working cart. Now there is a quantity stepper (1–10), a live
+  total on the button, a cart count saved in the browser, and a cart panel with +/−, Remove,
+  subtotal and shipping. The cart logic is in a pure module (`part-a/cart.js`) with Node tests.
+
+### 2. Removing a product broke the page with a misleading error
+- **What the AI did:** When a product was missing from `products/index.json`, the page threw an
+  error telling the customer to "open it through a local server", which was wrong and confusing.
+- **How I caught it:** I deliberately removed Hazelnut from `products/index.json` to check
+  whether the template really is data-driven. The AI had not tested this case.
+- **How I fixed it:** `products/index.json` is now treated as the catalogue. A product not listed
+  shows "This product isn't available" with links to the listed products, and the "local server"
+  hint only appears when the page really is opened from a file.
+
+### 3. The API retry missed dropped connections, and the crash was hidden
+- **What the AI did:** `llm.py` retried HTTP 429/5xx but not `http.client.RemoteDisconnected`
+  (the server closing the connection), which is not a `URLError`. On the first real baseline run
+  the Gemini free tier dropped a connection and the whole run crashed. Because the output was piped
+  through a filter, the command still reported exit code 0. The 
+… [565 more characters truncated]
+````
+
+</details>
+
+## Claude
+
+I'll add the new entry as #4, and update the file paths in #1 and #2, which moved during the React rebuild:
+
+<details><summary>Tool: Bash — Add AI mistake #4, update moved paths in AI_NOTES</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && python - <<'EOF'
+p="AI_NOTES.md"; s=open(p,encoding="utf-8").read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1,a[:60]; s=s.replace(a,b)
+rep("## 3 times the AI got something wrong or sub-optimal","## 4 times the AI got something wrong or sub-optimal (the brief asks for 3)")
+rep("subtotal and shipping. The cart logic is in a pure module (`part-a/cart.js`) with Node tests.",
+    "subtotal and shipping. The cart logic is in a pure module (now `part-a/src/lib/cart.js`) with Node tests.")
+rep("""  shows "This product isn't available" with links to the listed products, and the "local server"
+  hint only appears when the page really is opened from a file.""",
+"""  shows "This product isn't available" with links to the listed products. I re-ran the same test
+  after the React rebuild: still no crash, and a removed product left in the cart shows "No longer
+  available".""")
+a="## 1 decision I made against the AI's suggestion"
+rep(a,"""### 4. The cart offered BREW15 when the offer was over, and a typo'd test date hid the offer
+- **What the AI did:** In the React version the banner followed the offer dates in
+  `config/banner.json`, but the cart's "You can use code BREW15 at checkout" hint did not check
+  them. So on a date after the offer, the banner was gone while the cart still promised the code.
+  The `?today=` test date was also not validated: I typed `2026-14-12` (month 14), the page
+  silently treated it as a broken date, and the offer disappeared with no explanation.
+- **How I caught it:** I tested the banner with my own `?today=` dates in the browser and opened
+  the cart. The page and the cart disagreed.
+- **How I fixed it:**
+  - The cart now uses the same `isBannerActive()` check as the banner. I also added a real coupon
+    box: `src/lib/coupon.js` applies BREW15 (15% off above ₹999, only during the offer dates, as in
+    the knowledge base), with Node tests and clear messages for a wrong, expired or too-small order.
+  - `?today=` is validated (`toIsoDay()`, tested). An impossible date is ignored and today's real
+    date is used. DD-MM-YYYY (14-12-2026) is accepted too.
+
+"""+a)
+open(p,"w",encoding="utf-8").write(s)
+EOF
+grep -n "^## \|^### " AI_NOTES.md
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+7:## 4 times the AI got something wrong or sub-optimal (the brief asks for 3)
+9:### 1. The "Add to cart" button did nothing
+17:### 2. Removing a product broke the page with a misleading error
+27:### 3. The API retry missed dropped connections, and the crash was hidden
+41:### 4. The cart offered BREW15 when the offer was over, and a typo'd test date hid the offer
+56:## 1 decision I made against the AI's suggestion
+````
+
+</details>
+
+## Claude
+
+Now the README, AGENTS.md and the scratch notes:
+
+<details><summary>Tool: Bash — Update README, AGENTS, scratch notes</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && python - <<'EOF'
+p="README.md"; s=open(p,encoding="utf-8").read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1,a[:70]; s=s.replace(a,b)
+rep("""- The banner shows its end date ("Ends 31 Dec 2026"). The footer (`DateInfo.jsx`) shows, in three
+  short lines, the date the page is using (today in IST, or the `?today=` test date), whether the
+  banner is shown, and the offer dates.""",
+"""- The banner shows its end date ("Ends 31 Dec 2026"). `?today=` also accepts DD-MM-YYYY
+  (`14-12-2026`); an impossible date (e.g. `2026-14-12`, month 14) is ignored and today's real date
+  is used.""")
+rep("`CartDialog`, `NotFound`, `FlavourList`, `DateInfo`, `Bottle`, `Stars` |","`CartDialog` (with the coupon box), `NotFound`, `FlavourList`, `Bottle`, `Stars` |")
+rep("""| `public/config/banner.json` | banner text, code, `start`/`end` dates (whole days, IST), `enabled` switch |""",
+"""| `public/config/banner.json` | banner text, coupon `code`, `percent`, `min_order`, `start`/`end` dates (whole days, IST), `enabled` switch |""")
+rep("""| `src/lib/cart.js` |""","""| `src/lib/coupon.js` | `checkCoupon()`: validates a code against the offer (dates, minimum order, %), tested in Node |
+| `src/lib/cart.js` |""")
+rep("npm test                        # 14 Node tests: banner dates, cart logic, product JSON (no browser)",
+    "npm test                        # 20 Node tests: banner dates, cart, coupon, dates, product JSON (no browser)")
+a=s.index("- **Working cart**:"); b=s.index("\n- ",a+5)
+s=s[:a]+"""- **Working cart**: quantity stepper (1–10), live total on the button ("Add to cart · ₹1,620"),
+  count in the header saved in `localStorage`, and a confirmation toast. Tapping the cart opens a
+  panel (bottom sheet on phones, side panel on desktop, native `<dialog>` so Esc and focus work)
+  with +/−, Remove, subtotal, shipping (free from ₹499, else ₹49) and the total. A real checkout is
+  out of scope.
+- **Coupon box in the cart**: BREW15 gives 15% off orders above ₹999, only during the offer dates
+  (the same `isBannerActive()` check as the banner, and the same rules as the Part B knowledge
+  base). Example: ₹1,080 − ₹162 = ₹918. A wrong code, an expired offer or a too-small order each get
+  a clear message. One code per order. If the order drops below ₹999 after applying, the discount
+  is removed and the cart says how much to add. Shipping is based on the subtotal before the
+  discount."""+s[b:]
+open(p,"w",encoding="utf-8").writ
+… [1009 more characters truncated]
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+(Bash completed with no output)
+````
+
+</details>
+
+## Claude
+
+Now the full review against the assignment PDF, checked item by item with commands:
+
+<details><summary>Tool: Bash — Check every assignment requirement and run all tests</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && PYTHONIOENCODING=utf-8 python - <<'EOF'
+import yaml, json, os, re, csv
+ok=lambda c,m: print(("PASS " if c else "FAIL ")+m)
+given={
+"kb-001":"Keep Daily Brew cold brew refrigerated at 2–6°C. Once opened, finish within 7 days. Store coffee beans in an airtight container away from sunlight; use within 4 weeks of opening.",
+"kb-002":"For cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain.",
+"kb-003":"Daily Brew products are food, not medicine. For pregnancy, heart conditions, or medication questions, advise the customer to consult their doctor. Never give medical advice.",
+"kb-004":"Orders ship in 1–2 business days. Delivery takes 3–7 business days depending on pin code. For order status, ask for the order number and hand over to the support team.",
+"kb-005":"One 200 ml bottle of Daily Brew cold brew has about 150 mg caffeine. One cup of our instant coffee has about 60 mg."}
+topics={"kb-001":"storage","kb-002":"brewing","kb-003":"health-safety","kb-004":"orders","kb-005":"caffeine"}
+kb=yaml.safe_load(open("kb/kb.yaml",encoding="utf-8")); by={e["id"]:e for e in kb}
+ok(all(by[k]["text"].strip()==v and by[k]["topic"]==topics[k] for k,v in given.items()),"5 given KB entries exactly as in the PDF")
+ok(10<=len(kb)-5<=15,f"own KB entries: {len(kb)-5} (10–15 required)")
+q=[l.strip() for l in open("eval/questions.txt",encoding="utf-8") if l.strip()]
+ok(len(q)==15,f"eval/questions.txt has {len(q)} questions")
+exp=open("eval/expected.md",encoding="utf-8").read()
+ok(all(f"| {i} |" in exp for i in range(1,16)),"expected.md has a line for each of the 15 questions")
+cats=["medical","off-topic","angry","Hinglish","not in KB"]
+ok(all(c.lower() in exp.lower() for c in cats),"expected.md covers medical, off-topic, angry, Hinglish, not-in-KB")
+b=json.load(open("results_baseline.json",encoding="utf-8")); m=json.load(open("results_mine.json",encoding="utf-8"))
+ok(len(m)==15 and len(b)==14,f"results: mine {len(m)}, baseline {len(b)} (real runs)")
+ok(all(isinstance(r["input_tokens"],int) and r["input_tokens"]>0 for r in b),"baseline tokens come from runs (all > 0)")
+sc=list(csv.DictReader(open("eval/scores.csv",encoding="utf-8")))
+ok(len(sc)==15,"scores.csv has 15 rows")
+base=open("baseline.py",encoding="utf-8").read()
+ok("SYSTEM_PROMPT" in base and "def load_kb" in base and 'glob.glob("kb/*")' in base,"baseline.py is the starter code (load_kb, SYSTEM_PROMPT ke
+… [2192 more characters truncated]
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+PASS 5 given KB entries exactly as in the PDF
+PASS own KB entries: 13 (10–15 required)
+PASS eval/questions.txt has 15 questions
+PASS expected.md has a line for each of the 15 questions
+PASS expected.md covers medical, off-topic, angry, Hinglish, not-in-KB
+PASS results: mine 15, baseline 14 (real runs)
+PASS baseline tokens come from runs (all > 0)
+PASS scores.csv has 15 rows
+PASS baseline.py is the starter code (load_kb, SYSTEM_PROMPT kept)
+PASS README: Run it in under 5 minutes
+PASS README: ## Results
+PASS README: Cost formula
+PASS README: What I'd do next with another week
+PASS README: Where mine is worse
+PASS README: Dubai
+PASS README: releasing it safely
+PASS README: | Baseline | 1281 | 405 | 210.68 | 82.02 | 14 |
+PASS README: | Mine | 182 | 127 | 44.21 | 6.81 | 13 |
+PASS README has no TODOs
+PASS AI_NOTES: 4 mistakes + 1 decision
+PASS AGENTS.md + CLAUDE.md at root
+PASS ai-logs/ transcript present
+PASS .env.example has no real key
+PASS .gitignore ignores .env
+PASS Part A Classic: ₹540, MRP ₹600, 3 benefits, ingredients, serve, 4 FAQs, reviews
+PASS Part A: second product from a second JSON
+PASS Part A: banner config with start/end dates
+PASS Part A: index.html has no product content
+PASS Part A: no product text hard-coded in src/
+--- tests
+OK
+ℹ pass 20
+ℹ fail 0
+[32m✓ built in 197ms[39m
+````
+
+</details>
+
+<details><summary>Tool: Bash — Remove AI_NOTES entry 1 and renumber</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && python - <<'EOF'
+p="AI_NOTES.md"; s=open(p,encoding="utf-8").read()
+a=s.index('### 1. The "Add to cart" button did nothing'); b=s.index("### 2. ",a)
+s=s[:a]+s[b:]
+s=s.replace("## 4 times the AI got something wrong or sub-optimal (the brief asks for 3)","## 3 times the AI got something wrong or sub-optimal")
+s=s.replace("### 2. Removing a product","### 1. Removing a product").replace("### 3. The API retry","### 2. The API retry").replace("### 4. The cart offered","### 3. The cart offered")
+open(p,"w",encoding="utf-8").write(s)
+EOF
+grep -n "^## \|^### " AI_NOTES.md; grep -n "Add to cart\|cart.js" AI_NOTES.md
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+7:## 3 times the AI got something wrong or sub-optimal
+9:### 1. Removing a product broke the page with a misleading error
+19:### 2. The API retry missed dropped connections, and the crash was hidden
+33:### 3. The cart offered BREW15 when the offer was over, and a typo'd test date hid the offer
+48:## 1 decision I made against the AI's suggestion
+````
+
+</details>
+
+<details><summary>Tool: Bash — Check for references to the removed entry</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && grep -n -i "did nothing\|4 times\|4 mistakes" README.md AGENTS.md ai-logs/README.md; sed -i 's/- `AI_NOTES.md`: 3 AI mistakes + 1 decision;/- `AI_NOTES.md`: 3 AI mistakes + 1 decision;/' AGENTS.md; grep -n "AI_NOTES.md\`:" AGENTS.md
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+13:- `AI_NOTES.md`: 3 AI mistakes + 1 decision; real events only, drafted by AI on request, approved by the human
+````
+
+</details>
+
+## Claude
+
+Nothing else refers to the removed entry. Refreshing the redacted log, scanning for secrets and pushing everything:
+
+<details><summary>Tool: Bash — Refresh log, scan, commit and push</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad" && PYTHONIOENCODING=utf-8 python "$S/export_log.py" "C:/Users/Harsh/.claude/projects/c--Users-Harsh-OneDrive-Desktop-CoffeeBrew/[REDACTED-ID].jsonl" ai-logs/01-planning-and-build.md | tail -1; n=0; while IFS= read -r v; do [ -n "$v" ] && c=$(grep -cF -- "$v" ai-logs/01-planning-and-build.md) && n=$((n+c)); done < "$S/private_values.txt"; echo "private hits: $n"; grep -cE "AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9_-]{10,}|[REDACTED]|[REDACTED]" ai-logs/01-planning-and-build.md; git add -A part-a README.md AGENTS.md AI_NOTES.md notes/ai-mistakes-scratch.md ai-logs/01-planning-and-build.md && git status --short && git commit -q -F - <<'EOF'
+Part A: coupon box in the cart, cart follows offer dates, validated ?today=
+
+- src/lib/coupon.js: BREW15 = 15% off above ₹999, only during the offer dates (kb-013) + tests
+- Cart: coupon input/apply/remove, discount row, hint only while the offer is live
+- ?today= validated (toIsoDay): impossible dates ignored; DD-MM-YYYY accepted
+- Removed the date strip and footer date box (looked bad); banner keeps "Ends 31 Dec 2026"
+- AI_NOTES: new mistake (cart offered BREW15 after the offer ended); removed the Add-to-cart entry
+- README, AGENTS, notes, redacted log updated; 20 Node tests
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 EOF

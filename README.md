@@ -211,7 +211,7 @@ React 19 + Vite (the brief allows "plain HTML/CSS/JS (or React/Next.js)"). Depen
 cd part-a
 npm install                     # about 30 s, first time only
 npm run dev                     # then open the address it prints: http://127.0.0.1:8001 (8000 = ui.py)
-npm test                        # 14 Node tests: banner dates, cart logic, product JSON (no browser)
+npm test                        # 20 Node tests: banner dates, cart, coupon, dates, product JSON (no browser)
 npm run build                   # production build in part-a/dist (static files, any web host)
 ```
 - Run the npm commands **inside `part-a/`** (that's where `package.json` is). If port 8001 is busy,
@@ -222,9 +222,9 @@ npm run build                   # production build in part-a/dist (static files,
   Combine with `&`, before any `#`: `?product=classic-cold-brew&today=2027-01-01#reviews`. The page
   also accepts it typed after the `#`, which is an easy slip.
   Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload.
-- The banner shows its end date ("Ends 31 Dec 2026"). The footer (`DateInfo.jsx`) shows, in three
-  short lines, the date the page is using (today in IST, or the `?today=` test date), whether the
-  banner is shown, and the offer dates.
+- The banner shows its end date ("Ends 31 Dec 2026"). `?today=` also accepts DD-MM-YYYY
+  (`14-12-2026`); an impossible date (e.g. `2026-14-12`, month 14) is ignored and today's real date
+  is used.
 
 **No content is hard-coded.** The page loads `products/index.json`, `config/banner.json` and
 `products/<id>.json` at runtime with `fetch()`. They are not bundled into the JavaScript, so
@@ -236,11 +236,12 @@ files. `index.html` contains only `<div id="root">`, and no product text appears
 |---|---|
 | `index.html` | empty template: React mounts into `<div id="root">` |
 | `src/App.jsx` | loads the JSON, owns the state (product, cart, cart panel, toast), handles the URL and Back button |
-| `src/components/` | `Header`, `OfferBanner`, `ProductHero` (picture, price, flavour picker, Add to cart), `ProductDetails` (benefits, ingredients, how to serve, FAQs, reviews), `CartDialog`, `NotFound`, `FlavourList`, `DateInfo`, `Bottle`, `Stars` |
+| `src/components/` | `Header`, `OfferBanner`, `ProductHero` (picture, price, flavour picker, Add to cart), `ProductDetails` (benefits, ingredients, how to serve, FAQs, reviews), `CartDialog` (with the coupon box), `NotFound`, `FlavourList`, `Bottle`, `Stars` |
 | `public/products/*.json` | all content: name, price, MRP, 3 benefits, ingredients, how to serve, 4 FAQs, reviews |
 | `public/products/index.json` | the catalogue: drives the flavour picker; a product not listed here is "not available" |
-| `public/config/banner.json` | banner text, code, `start`/`end` dates (whole days, IST), `enabled` switch |
+| `public/config/banner.json` | banner text, coupon `code`, `percent`, `min_order`, `start`/`end` dates (whole days, IST), `enabled` switch |
 | `src/lib/banner.js` | `isBannerActive()`: a pure function, tested in Node and used by the page |
+| `src/lib/coupon.js` | `checkCoupon()`: validates a code against the offer (dates, minimum order, %), tested in Node |
 | `src/lib/cart.js` | `addToCart()`, `setQuantity()`, `cartSubtotal()`, `cartCount()`, `parseCart()`: pure cart logic (max 10 per product), tested in Node |
 | `src/styles.css` | mobile-first (base = phone; `min-width` queries add the tablet and desktop layouts) |
 
@@ -259,8 +260,14 @@ files. `index.html` contains only `<div id="root">`, and no product text appears
 - **Working cart**: quantity stepper (1–10), live total on the button ("Add to cart · ₹1,620"),
   count in the header saved in `localStorage`, and a confirmation toast. Tapping the cart opens a
   panel (bottom sheet on phones, side panel on desktop, native `<dialog>` so Esc and focus work)
-  with +/−, Remove, subtotal, shipping (free from ₹499, else ₹49) and a BREW15 hint, using the
-  same rules as the Part B knowledge base. A real checkout is out of scope.
+  with +/−, Remove, subtotal, shipping (free from ₹499, else ₹49) and the total. A real checkout is
+  out of scope.
+- **Coupon box in the cart**: BREW15 gives 15% off orders above ₹999, only during the offer dates
+  (the same `isBannerActive()` check as the banner, and the same rules as the Part B knowledge
+  base). Example: ₹1,080 − ₹162 = ₹918. A wrong code, an expired offer or a too-small order each get
+  a clear message. One code per order. If the order drops below ₹999 after applying, the discount
+  is removed and the cart says how much to add. Shipping is based on the subtotal before the
+  discount.
 - **Catalogue = `products/index.json`**: removing a product from it hides it from the flavour
   picker, its URL shows "This product isn't available" with links to what is listed, and a copy
   already in someone's cart shows "No longer available" (not charged in the total). An empty

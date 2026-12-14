@@ -25,7 +25,8 @@ point; `brew_buddy.py` adds skip-LLM, BM25 retrieval and model routing.
 - `part-a/`: Part A product page, React 19 + Vite (deps approved by the human 2026-12-14:
   react, react-dom; dev: vite, @vitejs/plugin-react). Content ONLY in `public/products/*.json`
   (fetched at runtime, never imported/bundled), offer in `public/config/banner.json`.
-  `src/lib/banner.js` = pure date logic, `src/lib/cart.js` = pure cart logic (localStorage only in App.jsx).
+  `src/lib/banner.js` = pure date logic, `src/lib/cart.js` = pure cart logic (localStorage only in App.jsx),
+  `src/lib/coupon.js` = BREW15 rules (kb-013; same offer dates as the banner). Cart and banner must agree.
   Run: `cd part-a; npm install; npm run dev` (port 8001; 8000 = ui.py). Test: `npm test`. Build: `npm run build`.
   Never use dangerouslySetInnerHTML. Mobile-first CSS, check at 375 px. A product missing from
   index.json must show "not available", never crash.

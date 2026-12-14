@@ -28,3 +28,13 @@ test("formatDay shows a config date the way the banner prints it", async () => {
   assert.equal(formatDay("2027-01-01"), "1 Jan 2027");
   assert.equal(formatDay("not-a-date"), "not-a-date");
 });
+
+test("toIsoDay accepts real dates in YYYY-MM-DD or DD-MM-YYYY and rejects impossible ones", async () => {
+  const { toIsoDay } = await import("../src/lib/format.js");
+  assert.equal(toIsoDay("2026-12-14"), "2026-12-14");
+  assert.equal(toIsoDay("14-12-2026"), "2026-12-14");
+  assert.equal(toIsoDay("2026-14-12"), null);   // month 14
+  assert.equal(toIsoDay("2026-02-30"), null);   // no 30 Feb
+  assert.equal(toIsoDay("tomorrow"), null);
+  assert.equal(toIsoDay(null), null);
+});
