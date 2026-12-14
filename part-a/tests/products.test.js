@@ -21,3 +21,10 @@ test("catalogue prices match each product's own JSON", () => {
     assert.equal(p.price, item.price, `${item.id}: index.json price differs`);
   }
 });
+
+test("formatDay shows a config date the way the banner prints it", async () => {
+  const { formatDay } = await import("../src/lib/format.js");
+  assert.equal(formatDay("2026-12-31"), "31 Dec 2026");
+  assert.equal(formatDay("2027-01-01"), "1 Jan 2027");
+  assert.equal(formatDay("not-a-date"), "not-a-date");
+});

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addToCart, cartCount, parseCart } from "./lib/cart.js";
 import { isBannerActive } from "./lib/banner.js";
-import { productUrl } from "./lib/format.js";
+import { formatDay, productUrl } from "./lib/format.js";
 import Header from "./components/Header.jsx";
 import OfferBanner from "./components/OfferBanner.jsx";
 import ProductHero from "./components/ProductHero.jsx";
@@ -19,6 +19,8 @@ const DEFAULT_PRODUCT = "classic-cold-brew";
 const params = new URLSearchParams(location.search);
 const today = params.get("today");
 const now = today ? new Date(`${today}T12:00:00+05:30`) : new Date();
+// The date the page is using, as YYYY-MM-DD in India time (for the footer line).
+const dayShown = today || new Date(now.getTime() + 330 * 60000).toISOString().slice(0, 10);
 
 const productFromUrl = () => new URLSearchParams(location.search).get("product") || DEFAULT_PRODUCT;
 
@@ -99,6 +101,14 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to product</a>
       {banner && isBannerActive(banner, now) && <OfferBanner banner={banner} onToast={showToast} />}
       <Header count={cartCount(cart)} onOpenCart={() => setCartOpen(true)} />
+      {today && banner && (
+        // Only with ?today= in the URL: shows which date the page is pretending it is (for testing/demos).
+        <p className="test-note" role="note">
+          Test date: <strong>{formatDay(today)}</strong> (from ?today= in the URL) · Offer runs{" "}
+          {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
+          <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
+        </p>
+      )}
 
       <main id="main" className="container" tabIndex={-1}>
         {status === "loading" && <div className="skeleton" aria-label="Loading product" />}
@@ -120,6 +130,14 @@ export default function App() {
       </main>
 
       <footer className="footer container">
+        {banner && (
+          <p className="footer-date">
+            {today ? "Test date" : "Today"}: <strong>{formatDay(dayShown)}</strong> · Offer runs{" "}
+            {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
+            <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
+            {!today && <> · To test another date, add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL.</>}
+          </p>
+        )}
         <p>Daily Brew is a made-up brand for a take-home assignment. Checkout is not part of this demo.</p>
       </footer>
 

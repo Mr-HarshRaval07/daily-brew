@@ -1,6 +1,6 @@
 # AI session log 01: planning and build (Claude Code)
 
-Raw session log of building this project with Claude Code, 2026-12-13 10:47 UTC → 2026-12-14 13:11 UTC.
+Raw session log of building this project with Claude Code, 2026-12-13 10:47 UTC → 2026-12-14 13:55 UTC.
 
 How this file was made: converted by a small script from Claude Code's own session log (`.jsonl`).
 Kept: every user message, every assistant reply, every tool call and its result (long ones
@@ -12219,6 +12219,1181 @@ The docs have no stale references. Refreshing the redacted AI log one last time 
 cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad" && PYTHONIOENCODING=utf-8 python "$S/export_log.py" "C:/Users/Harsh/.claude/projects/c--Users-Harsh-OneDrive-Desktop-CoffeeBrew/[REDACTED-ID].jsonl" ai-logs/01-planning-and-build.md | tail -1; n=0; while IFS= read -r v; do [ -n "$v" ] && c=$(grep -cF -- "$v" ai-logs/01-planning-and-build.md) && n=$((n+c)); done < "$S/private_values.txt"; echo "private hits: $n"; grep -cE "AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9_-]{10,}|[REDACTED]|[REDACTED]" ai-logs/01-planning-and-build.md; git grep -lE "AIza[0-9A-Za-z_-]{20,}" ; git add ai-logs/01-planning-and-build.md && git commit -q -m "Refresh redacted session log (final)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git push origin master 2>&1 | tail -1; git status -sb | head -1
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+wrote ai-logs/01-planning-and-build.md - 54 user messages, 152 assistant messages
+private hits: 0
+0
+   f5773da..fc888ec  master -> master
+## master...origin/master
+````
+
+</details>
+
+## Claude
+
+Written for: you to read aloud while screen-recording, with reviewers as the audience. It runs about 4¾ minutes.
+
+GitHub has the final version (commit fc888ec): everything is pushed, and the session log is refreshed with no keys or private details. One honest note: no script or repo can guarantee a shortlist. What it can do is make sure the things they score are all visible: it runs, the numbers are honest, you understand your choices, and you checked the AI's work.
+
+---
+
+## Before you hit record
+
+1. **Terminal 1** (project folder): `python ui.py`, then open http://127.0.0.1:8000
+2. **Terminal 2:** `cd part-a`, then `npm run dev`, then open http://127.0.0.1:8001
+3. **Browser tabs:** the GitHub repo (reload it), the tester page, and Part A.
+4. **VS Code:** open `part-a/public/products/index.json` for the live mistake demo in section 6.
+5. **Keep private things off screen:** close `.env` and any tabs that show personal info.
+6. **In the demo, ask only order or normal questions.** Health and angry questions go to the big model, whose free quota is used up today.
+
+---
+
+### 1. Intro (0:00–0:30)
+**On screen:** GitHub. Scroll to the overview table, then the layout tree.
+
+> "Hi, I'm Harsh. This is my take-home for Daily Brew. The brief asks for Part B, which is mandatory, plus either Part A or Part C. I did **Part B**, making the Brew Buddy assistant cheaper, and **Part A**, the product page, built in React.
+> As the layout shows, Part B is at the root of the repo, because that's where the brief and the starter code put the kb and eval folders. Part A is in its own folder. My instructions to Claude Code are in AGENTS.md, the full session log is in ai-logs, and the mistakes I caught are in AI_NOTES."
+
+### 2. Part B: what I changed (0:30–1:15)
+**On screen:** the README section "What I changed and why".
+
+> "The baseline pastes the whole knowledge base, all 18 entries, into every prompt, and always uses the big model. I kept the baseline and added three techniques on top.
+> First, order-status questions skip the LLM completely. The knowledge base says to ask for the order number and hand over to support, so a fixed reply is just as good, and it's free.
+> Second, retrieval. I wrote BM25 myself, without a library, and it sends only the top three relevant entries instead of the whole KB.
+> Third, routing. Health and angry-customer questions go to the big model, where safety and tone matter. Everything else goes to the small, cheap model."
+
+### 3. Live demo: tester page (1:15–1:55)
+**On screen:** the tab on port 8000.
+
+Type `Where is my order DB10231?`
+> "This is caught by the order rule: the route says skip-llm, zero tokens, zero cost, and it repeats the order number back."
+
+Type `Is shipping free?`
+> "This one goes to the small model. You can see the route, the tokens, and the knowledge base entries that were actually sent, here only the relevant ones."
+
+### 4. Results (1:55–2:55)
+**On screen:** in the project folder, run `python report.py`, then show the README table.
+
+> "These are real numbers from both runs, with token counts taken from the provider's usage field. Cost went from about ₹211 to ₹44 per thousand questions: 79% cheaper. Input tokens dropped from about 1,280 to 182.
+> Quality: the baseline got 14 out of 14 good, mine got 13. The one I lost is question 2. My answer said 'finish within 7 days' but left out 'keep refrigerated', so I marked it bad. That's in the README under 'Where mine is worse'.
+> Two honest notes. The baseline only answered 14 of 15 questions, because the free tier allows 20 big-model requests a day and retries count too. So the report compares only the 14 that both versions answered. And latency is the weakest column, because the provider was timing out during the baseline run."
+
+### 5. Part A: React product page (2:55–3:45)
+**On screen:** the tab on port 8001, with DevTools phone view on (Ctrl+Shift+M, 375 px).
+
+> "Part A is built in React with Vite. The HTML file is just an empty container. Every word on this page comes from JSON files that the page loads at runtime, so nothing is hard-coded."
+
+Click **Hazelnut**.
+> "Same template, second JSON file. It switches instantly, and the URL changes, so the link can be shared."
+
+Press **−/+**, then **Add to cart**, then open the cart.
+> "The cart works: quantity, totals, free shipping above ₹499, and the BREW15 hint. All of it is mobile-first at 375 pixels."
+
+Change the URL to `?today=2026-12-15`, then `?today=2027-01-01`.
+> "The offer banner comes from a config file with start and end dates. Outside those dates, it hides itself."
+
+### 6. An AI mistake I caught, live, plus my own decision (3:45–4:40)
+**On screen:** VS Code, `part-a/public/products/index.json`.
+
+> "One mistake I caught: to test the template, I deliberately removed Hazelnut from the product list. The first version broke, and it showed customers a misleading 'open it through a local server' error. The AI hadn't handled a missing product. Here's the fix, live."
+
+Delete the Hazelnut entry, including the comma after Classic's `}`. Save, then reload the Classic page.
+> "Classic still works, and the flavour picker hides itself because only one product is left."
+
+Open `?product=hazelnut-cold-brew`.
+> "And the removed product shows 'This product isn't available', with links to what is."
+
+Undo in VS Code (Ctrl+Z) and save. Don't commit this.
+> "Two other mistakes are in AI_NOTES. One was the retry code missing dropped connections, which I caught from a crash during the baseline run.
+> And one decision I made myself: Claude suggested Part C, the support tool, but I chose Part A. My deadline was the next night and the baseline was blocked by the free-tier quota. Part A needs no API, so I could finish it well while waiting."
+
+### 7. Close (4:40–4:55)
+> "With another week, I'd use a bigger test set, an automated LLM judge, and measure each technique on its own. Thanks for watching."
+
+---
+
+**Tips**
+- **Practise section 6 once before recording.** It's the only live edit. If deleting the JSON entry feels risky on camera, just open `?product=mocha-cold-brew` instead.
+- **If you run over 5 minutes,** shorten section 2. Keep the demo, the results and the mistake: those three are what the brief requires.
+- **After recording,** check `git status` shows nothing changed, so the Hazelnut undo worked.
+- **Submit** the GitHub link, the video link, and a note that the AI logs are in `ai-logs/`.
+
+## User
+
+start both servers so i can record
+
+<details><summary>Tool: Bash — Start Brew Buddy tester page on port 8000</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && python ui.py
+````
+
+</details>
+
+<details><summary>Tool: Bash — Start Part A React dev server on port 8001</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && npm run dev
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+Command running in background with ID: bo4nxtgxn. Output is being written to: C:\Users\Harsh\AppData\Local\Temp\claude\58275cf555a1db1b\[REDACTED-ID]\tasks\bo4nxtgxn.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains c:\Users\Harsh\OneDrive\Desktop\CoffeeBrew; directory changes made by the backgrounded command do not apply to subsequent commands.
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+Command running in background with ID: b0uv08q0s. Output is being written to: C:\Users\Harsh\AppData\Local\Temp\claude\58275cf555a1db1b\[REDACTED-ID]\tasks\b0uv08q0s.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains c:\Users\Harsh\OneDrive\Desktop\CoffeeBrew; directory changes made by the backgrounded command do not apply to subsequent commands.
+````
+
+</details>
+
+<details><summary>Tool: Bash — Verify both servers respond</summary>
+
+````
+cat "C:/Users/Harsh/AppData/Local/Temp/claude/58275cf555a1db1b/[REDACTED-ID]/tasks/b0uv08q0s.output" | grep -a "Local"; curl -s -o /dev/null -w "tester page: %{http_code}\n" http://127.0.0.1:8000/; curl -s -X POST http://127.0.0.1:8000/api/ask -H "Content-Type: application/json" -d '{"question":"Where is my order DB10231?"}' | head -c 120; echo; curl -s -o /dev/null -w "part A: %{http_code}\n" http://127.0.0.1:8001/; curl -s -o /dev/null -w "part A catalogue: %{http_code}\n" http://127.0.0.1:8001/products/index.json
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+tester page: 200
+{"question": "Where is my order DB10231?", "answer": "Thanks! I've passed order DB10231 to our support team. They will r
+part A: 200
+part A catalogue: 200
+````
+
+</details>
+
+<details><summary>Tool: Bash — Read dev server failure output and listening ports</summary>
+
+````
+cat -v "C:/Users/Harsh/AppData/Local/Temp/claude/58275cf555a1db1b/[REDACTED-ID]/tasks/b0uv08q0s.output" | tail -15; netstat -ano | grep -E ":800[0-9] .*LISTEN"
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+^[[31merror when starting dev server:
+  Plugin: ^[[35mvite:command-lock^[[31m
+  Error: Found another Vite dev process for this project at http://127.0.0.1:8001/ (PID 8824).
+  Pass --bypass-lock to bypass this check.
+      at scanCommandLocks (file:///C:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a/node_modules/vite/dist/node/cli.js:751:9)
+      at async Object.publish (file:///C:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a/node_modules/vite/dist/node/cli.js:818:4)
+      at async BasicMinimalPluginContext.configureServer (file:///C:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a/node_modules/vite/dist/node/cli.js:862:3)
+      at async applyMiddlewares (file:///C:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a/node_modules/vite/dist/node/chunks/node.js:26117:84)
+      at async _createServer (file:///C:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a/node_modules/vite/dist/node/chunks/node.js:26029:3)
+      at async CAC.<anonymous> (file:///C:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a/node_modules/vite/dist/node/cli.js:975:18) {
+    plugin: 'vite:command-lock',
+    hook: 'configureServer'
+  }^[[39m
+
+[exited with code 1]
+  TCP    127.0.0.1:8000         0.0.0.0:0              LISTENING       2136
+  TCP    127.0.0.1:8000         0.0.0.0:0              LISTENING       13636
+  TCP    127.0.0.1:8001         0.0.0.0:0              LISTENING       8824
+````
+
+</details>
+
+## Claude
+
+Port 8001 already has a Vite dev server on it (PID 8824), and port 8000 has two listeners. You may have started them yourself, so I'm checking what they are before touching anything:
+
+<details><summary>Tool: PowerShell — Identify processes on ports 8000 and 8001</summary>
+
+````
+foreach ($p in 8824, 2136, 13636) { Get-CimInstance Win32_Process -Filter "ProcessId=$p" | Select-Object ProcessId, ParentProcessId, CreationDate, CommandLine | Format-List; $pp = (Get-CimInstance Win32_Process -Filter "ProcessId=$p").ParentProcessId; Get-CimInstance Win32_Process -Filter "ProcessId=$pp" | Select-Object @{n='Parent';e={$_.ProcessId}}, Name, CommandLine | Format-List }
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+ProcessId       : 8824
+ParentProcessId : 4700
+CreationDate    : 14-12-2026 18:40:04
+CommandLine     : "node"   "C:\Users\Harsh\OneDrive\Desktop\CoffeeBrew\part-a\node_modules\.bin\\..\vite\bin\vite.js" 
+
+
+
+
+
+Parent      : 4700
+Name        : cmd.exe
+CommandLine : C:\WINDOWS\system32\cmd.exe /d /s /c vite
+
+
+
+
+
+ProcessId       : 2136
+ParentProcessId : 12892
+CreationDate    : 14-12-2026 17:54:37
+CommandLine     : C:\Python312\python.exe ui.py
+
+
+
+
+
+Parent      : 12892
+Name        : bash.exe
+CommandLine : "C:\Program Files\Git\bin\..\usr\bin\bash.exe" -c "source 
+              /c/Users/Harsh/.claude/shell-snapshots/snapshot-bash-1797251056794-am9bkq.sh 2>/dev/null || true && 
+              export TEMP='C:\Users\Harsh\AppData\Local\Temp' TMP='C:\Users\Harsh\AppData\Local\Temp' && \builtin 
+              shopt -u extglob failglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 
+              'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; 
+              } >/dev/null 2>&1 || true && { eval 'cd \"c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew\" && python ui.py' 
+              < /dev/null; } && { case ${PWD-} in /?|/?/*|//*) false;; esac && pwd -PW 2>/dev/null >| 
+              /c/Users/Harsh/AppData/Local/Temp/claude-c415-cwd || pwd -P >| 
+              /c/Users/Harsh/AppData/Local/Temp/claude-c415-cwd; }"
+
+
+
+
+
+ProcessId       : 13636
+ParentProcessId : 14168
+CreationDate    : 14-12-2026 18:42:44
+CommandLine     : C:\Python312\python.exe ui.py
+
+
+
+
+
+Parent      : 14168
+Name        : bash.exe
+CommandLine : "C:\Program Files\Git\bin\..\usr\bin\bash.exe" -c "source 
+              /c/Users/Harsh/.claude/shell-snapshots/snapshot-bash-1797251056794-am9bkq.sh 2>/dev/null || true && 
+              export TEMP='C:\Users\Harsh\AppData\Local\Temp' TMP='C:\Users\Harsh\AppData\Local\Temp' && \builtin 
+              shopt -u extglob failglob 2>/dev/null || t
+… [552 more characters truncated]
+````
+
+</details>
+
+<details><summary>Tool: TaskStop </summary>
+
+````
+{
+ "task_id": "bo4nxtgxn"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{"message":"Successfully stopped task: bo4nxtgxn (cd \"c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew\" && python ui.py)","task_id":"bo4nxtgxn","task_type":"local_bash","command":"cd \"c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew\" && python ui.py"}
+````
+
+</details>
+
+<details><summary>Tool: PowerShell — Make sure duplicate ui.py is gone, list listeners</summary>
+
+````
+Start-Sleep -Milliseconds 600; if (Get-Process -Id 13636 -ErrorAction SilentlyContinue) { Stop-Process -Id 13636 -Confirm:$false; "stopped leftover 13636" }; Get-NetTCPConnection -State Listen -LocalPort 8000,8001 -ErrorAction SilentlyContinue | Select-Object LocalPort, OwningProcess | Format-Table -AutoSize
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+LocalPort OwningProcess
+--------- -------------
+     8001          8824
+     8000          2136
+````
+
+</details>
+
+<details><summary>Tool: Bash — Final check both servers and clean repo</summary>
+
+````
+curl -s -o /dev/null -w "tester page: %{http_code}\n" http://127.0.0.1:8000/; curl -s -X POST http://127.0.0.1:8000/api/ask -H "Content-Type: application/json" -d '{"question":"Is shipping free?"}' | PYTHONIOENCODING=utf-8 python -c "import json,sys;d=json.load(sys.stdin);print('route:',d['route'],'| tokens:',d['input_tokens'],d['output_tokens'],'|',d['answer'][:90])"; curl -s -o /dev/null -w "part A: %{http_code}\n" http://127.0.0.1:8001/; curl -s http://127.0.0.1:8001/ | grep -c 'id="root"'; cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && git status --short
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+tester page: 200
+route: small | tokens: 233 26 | Shipping is free on orders of ₹499 and above. For orders below that, a ₹49 shipping fee ap
+part A: 200
+1
+````
+
+</details>
+
+## Claude
+
+Both servers are running and checked, so you can start recording.
+
+| Page | Address | Status |
+|---|---|---|
+| Brew Buddy tester (Part B) | http://127.0.0.1:8000 | ✅ Live answer just now: "Is shipping free?" → small model, 233/26 tokens, correct answer |
+| Product page (Part A, React) | http://127.0.0.1:8001 | ✅ Your own `npm run dev`, which I left running |
+
+**What I fixed:** port 8000 had two copies of the tester page, both started by me, so I stopped the extra one. My second `npm run dev` didn't start because yours was already on 8001, which is fine. The repo has no changes, and GitHub has the final version.
+
+**While recording:**
+- Don't close the terminal running your `npm run dev`, or Part A stops.
+- The tester page runs from this session, so keep this window open too. If it stops, run `python ui.py` in the project folder.
+- In the demo, ask only order or normal questions.
+- After the Hazelnut demo, undo the change and save, then check `git status` shows nothing changed.
+
+Good luck with the recording!
+
+## User
+
+how will i show repport ?
+
+<details><summary>Tool: PowerShell — Test report output in PowerShell</summary>
+
+````
+python report.py | Select-Object -First 8
+````
+
+</details>
+
+<details><summary>Result (error)</summary>
+
+````
+Exit code 255
+NOTE: compared on the 14 of 15 questions that BOTH versions answered (baseline run is partial).
+
+| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 14) |
+|---|---|---|---|---|---|
+| Baseline | 1281 | 405 | 210.68 | 82.02 | 14 |
+| Mine | 182 | 127 | 44.21 | 6.81 | 13 |
+
+Cost reduction: 79.0%
+````
+
+</details>
+
+<details><summary>Tool: PowerShell — Check report exit code without truncating output</summary>
+
+````
+python report.py > $null; "exit code: $LASTEXITCODE"
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+exit code: 0
+````
+
+</details>
+
+## Claude
+
+Run it in a terminal; it takes one command. I just ran it in PowerShell and it works (exit code 0).
+
+**Steps during section 4 of the video:**
+
+1. Open a terminal in VS Code (**Ctrl + `**). Make sure it's in the **project folder**, not `part-a`. If it isn't, run:
+   ```powershell
+   cd C:\Users\Harsh\OneDrive\Desktop\CoffeeBrew
+   ```
+2. Run:
+   ```powershell
+   python report.py
+   ```
+3. It prints this straight away, with no API calls and no cost, because it reads the saved results:
+   ```
+   NOTE: compared on the 14 of 15 questions that BOTH versions answered (baseline run is partial).
+
+   | Version  | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 14) |
+   | Baseline | 1281 | 405 | 210.68 | 82.02 | 14 |
+   | Mine     | 182  | 127 | 44.21  | 6.81  | 13 |
+
+   Cost reduction: 79.0%
+   ```
+   Below that it also prints the per-question table, with input tokens, route and knowledge-base entries for each question.
+4. Then switch to the **GitHub README → Results** section, which shows the same table neatly formatted, plus the cost formula just below it.
+
+**Tips for the video**
+- **Make the terminal readable:** maximise the terminal panel (double-click its tab) and enlarge the text with **Ctrl + =**, because the table is wide.
+- **What to say while it runs:** "This reads the real results files from both runs and calculates the table. Nothing here is typed in by hand."
+- **Point at the NOTE line:** it backs up your honest point about comparing 14 of 15 questions.
+- **Keep the command whole:** don't pipe it into another command. Cutting the output short makes PowerShell report a false error.
+
+## User
+
+part A uses react and part b uses ?
+
+## Claude
+
+Part B is **plain Python**, with no web framework and no AI library.
+
+| | Part A | Part B |
+|---|---|---|
+| **Language** | JavaScript (React 19 + Vite) | Python 3.12 |
+| **Packages** | `react`, `react-dom` (plus `vite` for development) | only `pyyaml`, to read the knowledge base file |
+| **AI model** | none | Google Gemini, called directly with Python's built-in `urllib` (no SDK) |
+| **Big / small model** | – | `gemini-3.8-flash` / `gemini-3.5-flash-lite` |
+| **Retrieval** | – | BM25, written from scratch in `brew_buddy.py` (no library, no embeddings) |
+| **Tester page** | – | `ui.py`, which uses Python's built-in web server and plain HTML (no Flask or React) |
+| **Tests** | Node's built-in test runner (`npm test`) | Python's built-in `unittest` |
+
+**One line for the video or the interview:**
+> "Part B is plain Python with only one package, pyyaml. I call Gemini directly over HTTP and wrote BM25 myself, so every step is code I can explain. Part A is React."
+
+**If they ask why there's no LangChain or OpenAI SDK:** the project rules in AGENTS.md ban them. That way the token counts come straight from Gemini's `usage` field, and there's no hidden behaviour that could affect the cost measurement.
+
+## User
+
+for frontend ?
+
+## Claude
+
+Part B's frontend is the tester page, and it uses **plain HTML, CSS and JavaScript**, with no React and no framework.
+
+| | Part A frontend | Part B frontend (tester page) |
+|---|---|---|
+| **Built with** | React 19 + Vite | plain HTML + CSS + vanilla JavaScript |
+| **Where** | `part-a/src/` (App.jsx + components) | inside `ui.py`, as an HTML string the Python server sends |
+| **Served by** | Vite dev server (`npm run dev`, port 8001) | Python's built-in `http.server` (`python ui.py`, port 8000) |
+| **Talks to** | JSON files (`products/*.json`, `banner.json`) | `POST /api/ask` on the same Python server, using `fetch()` |
+| **Purpose** | the customer-facing product page (graded Part A) | a manual testing tool for Brew Buddy, not used in the measurements |
+
+**How the tester page works:** you type a question, and the JavaScript sends it to `/api/ask`. The Python code runs `brew_buddy.answer()` and returns JSON with the answer, route, tokens, cost and the knowledge-base entries it used. The page then displays them.
+
+**If they ask why the tester page isn't React:** it's an internal test tool, not a product. Keeping it to the Python standard library means there's nothing to install for Part B beyond `pyyaml`. Part A is the customer-facing page, so I used React there.
+
+## User
+
+shall i add it in script ? if yes update the script
+
+## Claude
+
+Yes, but keep it to one short sentence each. Saying what you used shows you understand your own choices, which is one of their scoring points, and it adds only about 10 seconds. Only sections 1, 3 and 5 change; everything else stays as it was.
+
+---
+
+### 1. Intro (0:00–0:30): replace
+**On screen:** GitHub. Scroll to the overview table, then the layout tree.
+
+> "Hi, I'm Harsh. This is my take-home for Daily Brew. The brief asks for Part B, which is mandatory, plus either Part A or Part C. I did **Part B**, making the Brew Buddy assistant cheaper, in **plain Python**, and **Part A**, the product page, in **React**.
+> As the layout shows, Part B is at the root of the repo, because that's where the brief and the starter code put the kb and eval folders. Part A is in its own folder. My instructions to Claude Code are in AGENTS.md, the full session log is in ai-logs, and the mistakes I caught are in AI_NOTES."
+
+### 2. Part B: what I changed (0:30–1:15): add one line at the end
+After "...Everything else goes to the small, cheap model.", add:
+
+> "It's all plain Python with one package, pyyaml. I call Gemini directly over HTTP, without an SDK, so the token counts come straight from Gemini's usage numbers."
+
+### 3. Live demo: tester page (1:15–1:55): replace the first line
+**On screen:** the tab on port 8000.
+
+> "This is a small test page I made for Part B. It's plain HTML and JavaScript, served by Python's built-in web server, and it calls a JSON endpoint that runs my pipeline."
+
+Type `Where is my order DB10231?`
+> "This is caught by the order rule: the route says skip-llm, zero tokens, zero cost, and it repeats the order number back."
+
+Type `Is shipping free?`
+> "This one goes to the small model. You can see the route, the tokens, and the knowledge base entries that were actually sent, here only the relevant ones."
+
+### 5. Part A (2:55–3:45): first line, already in your script
+> "Part A is built in React with Vite. The HTML file is just an empty container. Every word on this page comes from JSON files that the page loads at runtime, so nothing is hard-coded."
+
+---
+
+**Sections 4, 6 and 7 stay the same.** The total is about 5 minutes. If you're running long, drop the extra line in section 2 first. Keep the tester-page line in section 3, because it explains what the reviewers are looking at.
+
+## User
+
+give me the whole final script again
+
+## Claude
+
+Written for: you to read aloud while screen-recording, with reviewers as the audience. It runs about 4:50, under the 5-minute limit.
+
+---
+
+## Before you hit record
+
+1. **Servers:**
+   - Port 8000 (tester page): already running.
+   - Port 8001 (Part A): your own `npm run dev`; keep that terminal open.
+2. **Browser tabs:**
+   - the GitHub repo (reload it)
+   - http://127.0.0.1:8000
+   - http://127.0.0.1:8001
+3. **VS Code:**
+   - `part-a/public/products/index.json` open
+   - a terminal in the project folder (not `part-a`)
+4. **Keep private things off screen:** close `.env` and any tabs that show personal info.
+5. **Don't ask health or angry questions in the demo.** The big model's quota is used up today.
+
+---
+
+### 1. Intro (0:00–0:30)
+**On screen:** GitHub. Scroll to the overview table, then the layout tree.
+
+> "Hi, I'm Harsh. This is my take-home for Daily Brew. The brief asks for Part B, which is mandatory, plus either Part A or Part C. I did **Part B**, making the Brew Buddy assistant cheaper, in **plain Python**, and **Part A**, the product page, in **React**.
+> As the layout shows, Part B is at the root of the repo, because that's where the brief and the starter code put the kb and eval folders. Part A is in its own folder. My instructions to Claude Code are in AGENTS.md, the full session log is in ai-logs, and the mistakes I caught are in AI_NOTES."
+
+### 2. Part B: what I changed (0:30–1:20)
+**On screen:** the README section "What I changed and why".
+
+> "The baseline pastes the whole knowledge base, all 18 entries, into every prompt, and always uses the big model. I kept the baseline and added three techniques on top.
+> First, order-status questions skip the LLM completely. The knowledge base says to ask for the order number and hand over to support, so a fixed reply is just as good, and it's free.
+> Second, retrieval. I wrote BM25 myself, without a library, and it sends only the top three relevant entries instead of the whole KB.
+> Third, routing. Health and angry-customer questions go to the big model, where safety and tone matter. Everything else goes to the small, cheap model.
+> It's all plain Python with one package, pyyaml. I call Gemini directly over HTTP, without an SDK, so the token counts come straight from Gemini's usage numbers."
+
+### 3. Live demo: tester page (1:20–2:00)
+**On screen:** the tab on port 8000.
+
+> "This is a small test page I made for Part B. It's plain HTML and JavaScript, served by Python's built-in web server, and it calls a JSON endpoint that runs my pipeline."
+
+Type `Where is my order DB10231?`
+> "This is caught by the order rule: the route says skip-llm, zero tokens, zero cost, and it repeats the order number back."
+
+Type `Is shipping free?`
+> "This one goes to the small model. You can see the route, the tokens, and the knowledge base entries that were actually sent, here only the relevant ones."
+
+### 4. Results (2:00–3:00)
+**On screen:** the VS Code terminal (maximised, Ctrl + = to enlarge). Run `python report.py`, then switch to the GitHub README, Results section.
+
+> "This reads the real results files from both runs and calculates the table. Nothing is typed in by hand, and token counts come from the provider's usage field.
+> Cost went from about ₹211 to ₹44 per thousand questions: 79% cheaper. Input tokens dropped from about 1,280 to 182.
+> Quality: the baseline got 14 out of 14 good, mine got 13. The one I lost is question 2. My answer said 'finish within 7 days' but left out 'keep refrigerated', so I marked it bad. That's in the README under 'Where mine is worse'.
+> Two honest notes. As this line says, the baseline only answered 14 of 15 questions, because the free tier allows 20 big-model requests a day and retries count too. So the report compares only the 14 that both versions answered. And latency is the weakest column, because the provider was timing out during the baseline run."
+
+### 5. Part A: React product page (3:00–3:45)
+**On screen:** the tab on port 8001, with DevTools phone view on (Ctrl+Shift+M, 375 px).
+
+> "Part A is built in React with Vite. The HTML file is just an empty container. Every word on this page comes from JSON files that the page loads at runtime, so nothing is hard-coded."
+
+Click **Hazelnut**.
+> "Same template, second JSON file. It switches instantly, and the URL changes, so the link can be shared."
+
+Press **+**, then **Add to cart**, then open the cart.
+> "The cart works: quantity, totals, free shipping above ₹499, and the BREW15 hint. All of it is mobile-first at 375 pixels."
+
+Change the URL to `?today=2026-12-15`, then `?today=2027-01-01`.
+> "The offer banner comes from a config file with start and end dates. Outside those dates, it hides itself."
+
+### 6. An AI mistake I caught, plus my own decision (3:45–4:40)
+**On screen:** VS Code, `part-a/public/products/index.json`.
+
+> "One mistake I caught: to test the template, I deliberately removed Hazelnut from the product list. The first version broke, and it showed customers a misleading 'open it through a local server' error. The AI hadn't handled a missing product. Here's the fix, live."
+
+Delete the Hazelnut entry, including the comma after Classic's `}`. Save, then reload the Part A page.
+> "Classic still works, and the flavour picker hides itself because only one product is left."
+
+Open `?product=hazelnut-cold-brew`.
+> "And the removed product shows 'This product isn't available', with links to what is."
+
+In VS Code, undo with Ctrl+Z and save.
+> "Two other mistakes are in AI_NOTES. One was the retry code missing dropped connections, which I caught from a crash during the baseline run.
+> And one decision I made myself: Claude suggested Part C, but I chose Part A. My deadline was the next night and the baseline was blocked by the API quota. Part A needs no API, so I could finish it well while waiting."
+
+### 7. Close (4:40–4:50)
+> "With another week, I'd use a bigger test set, an automated LLM judge, and measure each technique on its own. Thanks for watching."
+
+---
+
+**Tips**
+- **Practise section 6 once before recording.** If the live JSON edit feels risky, open `?product=mocha-cold-brew` instead.
+- **If you're running long,** drop the last paragraph of section 2 first.
+- **After recording,** run `git status` and check nothing changed. That confirms the Hazelnut undo worked.
+- **Submit** the GitHub link (https://github.com/Mr-HarshRaval07/daily-brew), the video link, and a note that the AI logs are in `ai-logs/`.
+
+## User
+
+the url of part a doesnt show the date
+
+## Claude
+
+By design, the date isn't in the URL. Normally the page uses today's real date, so the plain address is just http://127.0.0.1:8001/. The `?today=` part is a test switch that you **type in yourself** to pretend it's a different day.
+
+**For the video, type these into the address bar and press Enter:**
+
+| Type this URL | What happens |
+|---|---|
+| `http://127.0.0.1:8001/?today=2026-12-15` | banner **shows** (inside the 1–31 Dec offer) |
+| `http://127.0.0.1:8001/?today=2027-01-01` | banner **hidden** (after the offer ended) |
+| `http://127.0.0.1:8001/?today=2026-11-30` | banner **hidden** (before the offer started) |
+
+To get back to normal, remove `?today=...` from the address.
+
+Some details that help:
+- It must start with a **`?`** right after the `/`, and the date must be `YYYY-MM-DD`.
+- If the URL already has `?product=...`, join them with **`&`**, for example `?product=hazelnut-cold-brew&today=2027-01-01`.
+- Once you've typed a test date, clicking Classic or Hazelnut keeps `&today=...` in the URL so the test date stays.
+- The real offer dates are in `part-a/public/config/banner.json` (`"start": "2026-12-01"`, `"end": "2026-12-31"`). You could show that file for 2 seconds in the video so viewers see where the dates come from.
+
+If you meant that the **banner itself** doesn't show the offer dates, that's right too: it only says "Flat 15% off with code BREW15 on orders above ₹999". I can add "Ends 31 Dec" to it, worked out from `banner.json`. That's a 2-minute change with a test, and I'd push it.
+
+Want me to add "Ends 31 Dec" to the offer banner and push it to GitHub?
+
+## User
+
+but cant you add todays date ?
+
+## Claude
+
+Yes, I can make the date visible. I'd do it on the page rather than in the URL, because a real customer's link would then carry a fixed date, and sharing it would freeze the banner on that day. Two additions:
+1. **The banner shows its end date:** "… · Ends 31 Dec 2026", taken from `banner.json`.
+2. **When you use `?today=`,** a small test strip under the header shows the date being used, the offer dates, and whether the banner is shown or hidden. That makes the "banner hides itself" step obvious on video, even though the banner itself disappears.
+
+<details><summary>Tool: Bash — Locate banner lines in App.jsx</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && grep -n "isBannerActive\|<Header\|import {.*format" src/App.jsx && cat src/components/OfferBanner.jsx | sed -n 14,25p
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+6:import { isBannerActive } from "./lib/banner.js";
+7:import { productUrl } from "./lib/format.js";
+100:      {banner && isBannerActive(banner, now) && <OfferBanner banner={banner} onToast={showToast} />}
+101:      <Header count={cartCount(cart)} onOpenCart={() => setCartOpen(true)} />
+      <span>{banner.text}</span>
+      {banner.code && (
+        <button type="button" className="banner-copy" onClick={copy} aria-label={`Copy code ${banner.code}`}>
+          Copy code
+        </button>
+      )}
+    </aside>
+  );
+}
+````
+
+</details>
+
+<details><summary>Tool: Bash — Add end date to banner and test-date strip, test, build</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && python - <<'EOF'
+def edit(p, pairs):
+    s=open(p,encoding="utf-8").read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a[:50]); s=s.replace(a,b)
+    open(p,"w",encoding="utf-8").write(s)
+
+edit("src/lib/format.js",[("""// Builds "?product=""","""// "2026-12-31" -> "31 Dec 2026" (read as a calendar day, so the time zone can't shift it).
+// Anything that isn't a valid YYYY-MM-DD is returned unchanged.
+export function formatDay(day) {
+  const d = new Date(`${day}T00:00:00Z`);
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(day || "") || Number.isNaN(d.getTime())) return day;
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+// Builds "?product=""")])
+
+edit("src/App.jsx",[
+("""import { productUrl } from "./lib/format.js";""","""import { formatDay, productUrl } from "./lib/format.js";"""),
+("""      {banner && isBannerActive(banner, now) && <OfferBanner banner={banner} onToast={showToast} />}
+      <Header count={cartCount(cart)} onOpenCart={() => setCartOpen(true)} />""",
+"""      {banner && isBannerActive(banner, now) && <OfferBanner banner={banner} onToast={showToast} />}
+      <Header count={cartCount(cart)} onOpenCart={() => setCartOpen(true)} />
+      {today && banner && (
+        // Only with ?today= in the URL: shows which date the page is pretending it is (for testing/demos).
+        <p className="test-note" role="note">
+          Test date: <strong>{formatDay(today)}</strong> (from ?today= in the URL) · Offer runs{" "}
+          {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
+          <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
+        </p>
+      )}"""),
+])
+
+edit("src/components/OfferBanner.jsx",[
+("""// so a broken config or a JS error means no banner, never a stale offer.""","""// so a broken config or a JS error means no banner, never a stale offer.
+import { formatDay } from "../lib/format.js";
+"""),
+("""      <span>{banner.text}</span>""","""      <span>{banner.text}<span className="banner-ends"> · Ends {formatDay(banner.end)}</span></span>"""),
+])
+
+edit("src/styles.css",[
+(""".banner-copy:hover { background: rgba(255, 255, 255, .12); }""",""".banner-copy:hover { background: rgba(255, 255, 255, .12); }
+.banner-ends { color: #d6d3d1; white-space: nowrap; }
+.test-note {
+  margin: 0; padding: .5rem 16px; text-align: center; font-size: .8rem;
+  background: #eff6ff; color: #1e3a8a; border-bott
+… [531 more characters truncated]
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+// Rendered only when isBannerActive() says the offer is live (see App.jsx),
+// so a broken config or a JS error means no banner, never a stale offer.
+import { formatDay } from "../lib/format.js";
+
+export default function OfferBanner({ banner, onToast }) {
+ℹ pass 15
+ℹ fail 0
+[32m✓ built in 288ms[39m
+````
+
+</details>
+
+## Claude
+
+The tests pass (15 of 15) and the build works. Your running `npm run dev` has already picked up the change. Now I'm checking it in the browser at 375 px:
+
+<details><summary>Tool: Bash — Start headless Edge for check</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --remote-debugging-port=9333 --user-data-dir="$S/edge-react" --no-first-run about:blank
+````
+
+</details>
+
+<details><summary>Tool: Write — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\check-dates.mjs</summary>
+
+````
+file: C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\check-dates.mjs
+
+// Checks the banner end date and the ?today= test strip at 375 px; saves screenshots.
+import { writeFileSync } from "node:fs";
+const OUT = process.argv[2];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let target;
+for (let i = 0; i < 20 && !target; i++) {
+  try { target = await (await fetch("http://127.0.0.1:9333/json/new?about:blank", { method: "PUT" })).json(); }
+  catch { await sleep(500); }
+}
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pending = new Map(); const errors = [];
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description);
+});
+const send = (method, params = {}) => new Promise((res) => { const n = ++id; pending.set(n, res); ws.send(JSON.stringify({ id: n, method, params })); });
+const ev = async (x) => (await send("Runtime.evaluate", { expression: x, returnByValue: true })).result.result?.value;
+await send("Page.enable"); await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 700, deviceScaleFactor: 1, mobile: true });
+const r = {};
+for (const [name, q] of [["plain", ""], ["in-offer", "?today=2026-12-15"], ["after", "?today=2027-01-01"]]) {
+  await send("Page.navigate", { url: "http://127.0.0.1:8001/" + q });
+  await sleep(1500);
+  r[name] = {
+    banner: await ev("document.querySelector('.banner')?.innerText.replace(/\\n/g,' ') || null"),
+    note: await ev("document.querySelector('.test-note')?.innerText || null"),
+    noHScroll: await ev("document.documentElement.scrollWidth <= innerWidth"),
+  };
+  const s = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(`${OUT}/d-${name}.png`, Buffer.from(s.result.data, "base64"));
+}
+// flavour click keeps the test date
+await send("Page.navigate", { url: "http://127.0.0.1:8001/?today=2027-01-01" });
+await sleep(1200);
+await ev("document.querySelector('.flavours a.flavour:not([aria-current])').click()");
+await sleep(800);
+r.afterSwitch = { url: await ev("location.search"), note: await ev("document.querySelector('.test-note')?.innerText || null") };
+r.errors = errors;
+console.log(JSON.stringify(r, null, 2));
+await send("Target.closeTarget", { targetId: target.id });
+process.exit(0);
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+Command running in background with ID: bostxm6x8. Output is being written to: C:\Users\Harsh\AppData\Local\Temp\claude\58275cf555a1db1b\[REDACTED-ID]\tasks\bostxm6x8.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+File created successfully at: C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\check-dates.mjs (file state is current in your context — no need to Read it back)
+````
+
+</details>
+
+<details><summary>Tool: Bash — Run date display browser check</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; node "$S/check-dates.mjs" "$S/react-shots"
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{
+  "plain": {
+    "banner": "Flat 15% off with code BREW15 on orders above ₹999 · Ends 31 Dec 2026 Copy code",
+    "note": null,
+    "noHScroll": true
+  },
+  "in-offer": {
+    "banner": "Flat 15% off with code BREW15 on orders above ₹999 · Ends 31 Dec 2026 Copy code",
+    "note": "Test date: 15 Dec 2026 (from ?today= in the URL) · Offer runs 1 Dec 2026 – 31 Dec 2026 · Banner shown",
+    "noHScroll": true
+  },
+  "after": {
+    "banner": null,
+    "note": "Test date: 1 Jan 2027 (from ?today= in the URL) · Offer runs 1 Dec 2026 – 31 Dec 2026 · Banner hidden",
+    "noHScroll": true
+  },
+  "afterSwitch": {
+    "url": "?product=hazelnut-cold-brew&today=2027-01-01",
+    "note": "Test date: 1 Jan 2027 (from ?today= in the URL) · Offer runs 1 Dec 2026 – 31 Dec 2026 · Banner hidden"
+  },
+  "errors": []
+}
+````
+
+</details>
+
+<details><summary>Tool: Read — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\react-shots\d-after.png</summary>
+
+````
+{
+ "file_path": "C:\\Users\\Harsh\\AppData\\Local\\Temp\\claude\\s\\211189861552\\scratchpad\\react-shots\\d-after.png"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+[image: screenshot]
+````
+
+</details>
+
+<details><summary>Tool: Read — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\react-shots\d-in-offer.png</summary>
+
+````
+{
+ "file_path": "C:\\Users\\Harsh\\AppData\\Local\\Temp\\claude\\s\\211189861552\\scratchpad\\react-shots\\d-in-offer.png"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+[image: screenshot]
+````
+
+</details>
+
+## Claude
+
+Both dates now show and look right. Next I'm re-running the full browser regression check (cart, flavour switch, Hazelnut removal, broken catalogue) against your dev server:
+
+<details><summary>Tool: Bash — Full regression browser check, confirm JSON restored</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; node "$S/check-react.mjs" "$S/react-shots" "C:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a/public" > "$S/final-check.json"; PYTHONIOENCODING=utf-8 python -c "
+import json;r=json.load(open(r'$S/final-check.json',encoding='utf-8'))
+for k in ['h1','price','counts','noHScroll','badge','totalAfterPlus','afterRemove','switched','backButton','banner20270101','banner20261130','banner20261231','unknown','noHazel_classic','noHazel_picker','noHazel_url','emptyCatalogue','brokenCatalogue','desktopNoHScroll','jsErrors']: print(k,':',r.get(k))
+"; cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && git status --short
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+Command was moved to the background (ID: b2531zxfo) so that a message that arrived while it was running can reach you; it was not interrupted. Output is being written to: C:\Users\Harsh\AppData\Local\Temp\claude\58275cf555a1db1b\[REDACTED-ID]\tasks\b2531zxfo.output. You will be notified when it completes. Until then it has not finished, whatever its output shows, so do not start a step that needs its result. It is running now: do not start a second copy while it runs. To check interim output, use Read on that file path.
+Session cwd remains c:\Users\Harsh\OneDrive\Desktop\CoffeeBrew\part-a; directory changes made by the backgrounded command do not apply to subsequent commands.
+````
+
+</details>
+
+<details><summary>Tool: Bash — Read regression check output</summary>
+
+````
+cat "C:/Users/Harsh/AppData/Local/Temp/claude/58275cf555a1db1b/[REDACTED-ID]/tasks/b2531zxfo.output"
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+h1 : Daily Brew Classic Cold Brew
+price : ₹540 MRP ₹600 Save ₹60
+counts : {'benefits': 3, 'faqs': 4, 'reviews': 3, 'steps': 3}
+noHScroll : True
+badge : 2
+totalAfterPlus : ₹1,620
+afterRemove : Your cart is empty.
+switched : {'h1': 'Daily Brew Hazelnut Cold Brew', 'url': '?product=hazelnut-cold-brew', 'noReload': True}
+backButton : Daily Brew Classic Cold Brew
+banner20270101 : False
+banner20261130 : False
+banner20261231 : True
+unknown : {'h1': "This product isn't available", 'links': ['Classic', 'Hazelnut']}
+noHazel_classic : Daily Brew Classic Cold Brew
+noHazel_picker : False
+noHazel_url : {'h1': "This product isn't available", 'links': ['Classic']}
+emptyCatalogue : This product isn't available /  / There are no products to show right now. Please check back soon.
+brokenCatalogue : Sorry, the page could not load /  / Something went wrong on our side. Please try again in a moment. /  / Try again
+desktopNoHScroll : True
+jsErrors : ["SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)", "SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)"]
+ M part-a/src/App.jsx
+ M part-a/src/components/OfferBanner.jsx
+ M part-a/src/lib/format.js
+ M part-a/src/styles.css
+ M part-a/tests/products.test.js
+
+[exited with code 0]
+````
+
+</details>
+
+## Claude
+
+The regression check passed everything, and the product list was restored. Adding the footer date line:
+
+<details><summary>Tool: Bash — Add date line to footer, test, build</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && python - <<'EOF'
+p="src/App.jsx"; s=open(p,encoding="utf-8").read()
+a="""const now = today ? new Date(`${today}T12:00:00+05:30`) : new Date();"""
+b=a+"""
+// The date the page is using, as YYYY-MM-DD in India time (for the footer line).
+const dayShown = today || new Date(now.getTime() + 330 * 60000).toISOString().slice(0, 10);"""
+assert s.count(a)==1; s=s.replace(a,b)
+a="""        <p>Daily Brew is a made-up brand for a take-home assignment. Checkout is not part of this demo.</p>"""
+b="""        {banner && (
+          <p className="footer-date">
+            {today ? "Test date" : "Today"}: <strong>{formatDay(dayShown)}</strong> · Offer runs{" "}
+            {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
+            <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
+            {!today && <> · To test another date, add ?today=YYYY-MM-DD to the URL.</>}
+          </p>
+        )}
+        <p>Daily Brew is a made-up brand for a take-home assignment. Checkout is not part of this demo.</p>"""
+assert s.count(a)==1; s=s.replace(a,b)
+open(p,"w",encoding="utf-8").write(s)
+p="src/styles.css"; s=open(p,encoding="utf-8").read()
+a=""".footer { padding: 32px 16px; font-size: .8rem; color: var(--muted); }"""
+b=""".footer { padding: 32px 16px; font-size: .8rem; color: var(--muted); display: grid; gap: .6rem; }
+.footer-date { color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: .55rem .75rem; }"""
+assert s.count(a)==1; s=s.replace(a,b)
+open(p,"w",encoding="utf-8").write(s)
+EOF
+npm test 2>&1 | grep -E "^ℹ (pass|fail)"; npm run build 2>&1 | tail -1
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+ℹ pass 15
+ℹ fail 0
+[32m✓ built in 256ms[39m
+````
+
+</details>
+
+<details><summary>Tool: Bash — Check footer date line in browser</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; cat > "$S/check-footer.mjs" <<'EOF'
+import { writeFileSync } from "node:fs";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const target = await (await fetch("http://127.0.0.1:9333/json/new?about:blank", { method: "PUT" })).json();
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pending = new Map(); const errors = [];
+ws.addEventListener("message", (e) => { const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description); });
+const send = (method, params = {}) => new Promise((res) => { const n = ++id; pending.set(n, res); ws.send(JSON.stringify({ id: n, method, params })); });
+const ev = async (x) => (await send("Runtime.evaluate", { expression: x, returnByValue: true })).result.result?.value;
+await send("Page.enable"); await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 700, deviceScaleFactor: 1, mobile: true });
+const r = {};
+for (const q of ["?product=classic-cold-brew#reviews", "?today=2027-01-01"]) {
+  await send("Page.navigate", { url: "http://127.0.0.1:8001/" + q }); await sleep(1500);
+  r[q] = await ev("document.querySelector('.footer-date')?.innerText");
+}
+await ev("scrollTo(0, document.body.scrollHeight)"); await sleep(300);
+await send("Page.navigate", { url: "http://127.0.0.1:8001/?product=classic-cold-brew#reviews" }); await sleep(1500);
+await ev("scrollTo(0, document.body.scrollHeight)"); await sleep(300);
+const s = await send("Page.captureScreenshot", { format: "png" });
+writeFileSync(process.argv[2] + "/d-footer.png", Buffer.from(s.result.data, "base64"));
+r.noHScroll = await ev("document.documentElement.scrollWidth <= innerWidth"); r.errors = errors;
+console.log(JSON.stringify(r, null, 2)); process.exit(0);
+EOF
+node "$S/check-footer.mjs" "$S/react-shots"
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{
+  "?product=classic-cold-brew#reviews": "Today: 14 Dec 2026 · Offer runs 1 Dec 2026 – 31 Dec 2026 · Banner shown · To test another date, add ?today=YYYY-MM-DD to the URL.",
+  "?today=2027-01-01": "Test date: 1 Jan 2027 · Offer runs 1 Dec 2026 – 31 Dec 2026 · Banner hidden",
+  "noHScroll": true,
+  "errors": []
+}
+````
+
+</details>
+
+<details><summary>Tool: Read — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\react-shots\d-footer.png</summary>
+
+````
+{
+ "file_path": "C:\\Users\\Harsh\\AppData\\Local\\Temp\\claude\\s\\211189861552\\scratchpad\\react-shots\\d-footer.png"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+[image: screenshot]
+````
+
+</details>
+
+## Claude
+
+It works and shows right under the reviews. One small fix: `?today=` breaks across two lines, so I'm keeping it on one line. Then I'll update the README and push:
+
+<details><summary>Tool: Bash — Keep ?today= on one line, update README, retest</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && python - <<'EOF'
+p="src/App.jsx"; s=open(p,encoding="utf-8").read()
+a="""{!today && <> · To test another date, add ?today=YYYY-MM-DD to the URL.</>}"""
+b="""{!today && <> · To test another date, add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL.</>}"""
+assert s.count(a)==1; s=s.replace(a,b); open(p,"w",encoding="utf-8").write(s)
+p="src/styles.css"; s=open(p,encoding="utf-8").read()
+s=s.replace(""".footer-date {""",""".nowrap { white-space: nowrap; font-size: .95em; }
+.footer-date {""",1); open(p,"w",encoding="utf-8").write(s)
+p="../README.md"; s=open(p,encoding="utf-8").read()
+a="""  Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload."""
+b="""  Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload.
+- The banner shows its end date ("Ends 31 Dec 2026"). The footer shows the date the page is
+  using (today, in IST) and whether the banner is shown. With `?today=`, a blue "Test date" strip
+  under the header shows the same information."""
+assert s.count(a)==1; s=s.replace(a,b); open(p,"w",encoding="utf-8").write(s)
+EOF
+npm test 2>&1 | grep -E "^ℹ (pass|fail)"; npm run build 2>&1 | tail -1; S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; sleep 1; node "$S/check-footer.mjs" "$S/react-shots" | head -4
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+ℹ pass 15
+ℹ fail 0
+[32m✓ built in 289ms[39m
+{
+  "?product=classic-cold-brew#reviews": "Today: 14 Dec 2026 · Offer runs 1 Dec 2026 – 31 Dec 2026 · Banner shown · To test another date, add ?today=YYYY-MM-DD to the URL.",
+  "?today=2027-01-01": "Test date: 1 Jan 2027 · Offer runs 1 Dec 2026 – 31 Dec 2026 · Banner hidden",
+  "noHScroll": true,
+````
+
+</details>
+
+<details><summary>Tool: Read — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\react-shots\d-footer.png</summary>
+
+````
+{
+ "file_path": "C:\\Users\\Harsh\\AppData\\Local\\Temp\\claude\\s\\211189861552\\scratchpad\\react-shots\\d-footer.png"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+[image: screenshot]
+````
+
+</details>
+
+## Claude
+
+Clean now. I'm closing the test browser, then running every test, refreshing the log and pushing:
+
+<details><summary>Tool: TaskStop </summary>
+
+````
+{
+ "task_id": "bostxm6x8"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{"message":"Successfully stopped task: bostxm6x8 (S=\"C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad\"; \"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\" --headless=new --remote-debugging-port=9333 --user-data-dir=\"$S/edge-react\" --no-first-run about:blank)","task_id":"bostxm6x8","task_type":"local_bash","command":"S=\"C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad\"; \"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\" --headless=new --remote-debugging-port=9333 --user-data-dir=\"$S/edge-react\" --no-first-run about:blank"}
+````
+
+</details>
+
+<details><summary>Tool: Bash — Run all tests, refresh log, commit and push</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && python -m unittest discover tests 2>&1 | tail -1 && (cd part-a && npm test 2>&1 | grep -E "^ℹ (pass|fail)") && git diff --quiet part-a/public && echo "JSON untouched" && cat >> notes/ai-mistakes-scratch.md <<'EOF'
+- Asked for the date to be visible: the banner now shows "Ends 31 Dec 2026", the footer shows today's
+  date + offer dates + banner shown/hidden, and ?today= adds a "Test date" strip under the header.
+EOF
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad" && PYTHONIOENCODING=utf-8 python "$S/export_log.py" "C:/Users/Harsh/.claude/projects/c--Users-Harsh-OneDrive-Desktop-CoffeeBrew/[REDACTED-ID].jsonl" ai-logs/01-planning-and-build.md | tail -1; n=0; while IFS= read -r v; do [ -n "$v" ] && c=$(grep -cF -- "$v" ai-logs/01-planning-and-build.md) && n=$((n+c)); done < "$S/private_values.txt"; echo "private hits: $n"; grep -cE "AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9_-]{10,}|[REDACTED]|[REDACTED]" ai-logs/01-planning-and-build.md; git add -A part-a README.md notes/ai-mistakes-scratch.md ai-logs/01-planning-and-build.md && git status --short && git commit -q -F - <<'EOF'
+Part A: show dates (banner end date, today in footer, ?today= test strip)
+
+- Banner: "Ends 31 Dec 2026" from banner.json
+- Footer: date in use (IST), offer dates, banner shown/hidden, how to test another date
+- ?today=: blue "Test date" strip under the header; kept when switching flavour
+- formatDay() helper + test (15 Node tests); README, notes, session log updated
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+git push origin master 2>&1 | tail -1; git status -sb | head -1
 ````
 
 </details>

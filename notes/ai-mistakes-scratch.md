@@ -32,3 +32,5 @@ Format: date | area | what happened | how it was caught | fix
   React + Vite; content still only in JSON (now public/products, fetched at runtime).
 - Re-ran my Hazelnut-removal test in the browser: the page still renders, the picker hides, the cart
   shows "No longer available", and the Hazelnut URL shows "not available". No crash.
+- Asked for the date to be visible: the banner now shows "Ends 31 Dec 2026", the footer shows today's
+  date + offer dates + banner shown/hidden, and ?today= adds a "Test date" strip under the header.

@@ -220,6 +220,9 @@ npm run build                   # production build in part-a/dist (static files,
 - `?today=YYYY-MM-DD` pretends it is that date. With the default dates (1–31 Dec 2026):
   `?today=2026-12-15` shows the banner, `?today=2026-11-30` and `?today=2027-01-01` hide it.
   Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload.
+- The banner shows its end date ("Ends 31 Dec 2026"). The footer shows the date the page is
+  using (today, in IST) and whether the banner is shown. With `?today=`, a blue "Test date" strip
+  under the header shows the same information.
 
 **No content is hard-coded.** The page loads `products/index.json`, `config/banner.json` and
 `products/<id>.json` at runtime with `fetch()`. They are not bundled into the JavaScript, so

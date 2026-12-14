@@ -53,6 +53,11 @@ main:focus { outline: none; }
   border-radius: 999px; padding: .2rem .75rem; font-size: .8rem; font-weight: 600; min-height: 32px;
 }
 .banner-copy:hover { background: rgba(255, 255, 255, .12); }
+.banner-ends { color: #d6d3d1; white-space: nowrap; }
+.test-note {
+  margin: 0; padding: .5rem 16px; text-align: center; font-size: .8rem;
+  background: #eff6ff; color: #1e3a8a; border-bottom: 1px solid #bfdbfe;   /* 9:1 contrast */
+}
 
 .site-header {
   position: sticky; top: 0; z-index: 20;
@@ -189,7 +194,9 @@ body { padding-bottom: 84px; }   /* room so the bar never covers the end of the 
 .review { display: grid; gap: .45rem; }
 .who { font-size: .85rem; }
 
-.footer { padding: 32px 16px; font-size: .8rem; color: var(--muted); }
+.footer { padding: 32px 16px; font-size: .8rem; color: var(--muted); display: grid; gap: .6rem; }
+.nowrap { white-space: nowrap; font-size: .95em; }
+.footer-date { color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: .55rem .75rem; }
 
 /* ---------- cart panel (native <dialog>) ---------- */
 .cart-dialog {
