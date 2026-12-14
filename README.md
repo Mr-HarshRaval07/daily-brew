@@ -210,10 +210,12 @@ React 19 + Vite (the brief allows "plain HTML/CSS/JS (or React/Next.js)"). Depen
 ```powershell
 cd part-a
 npm install                     # about 30 s, first time only
-npm run dev                     # then open http://127.0.0.1:8001 (8000 is used by ui.py)
+npm run dev                     # then open the address it prints: http://127.0.0.1:8001 (8000 = ui.py)
 npm test                        # 14 Node tests: banner dates, cart logic, product JSON (no browser)
 npm run build                   # production build in part-a/dist (static files, any web host)
 ```
+- Run the npm commands **inside `part-a/`** (that's where `package.json` is). If port 8001 is busy,
+  Vite picks the next free port (8002, ...) and prints it.
 - `?product=hazelnut-cold-brew` renders the second product: **same template, different JSON**.
 - `?today=YYYY-MM-DD` pretends it is that date. With the default dates (1–31 Dec 2026):
   `?today=2026-12-15` shows the banner, `?today=2026-11-30` and `?today=2027-01-01` hide it.
