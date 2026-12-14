@@ -6,6 +6,35 @@
 | **A (chosen)** | JSON-driven product page template + date-limited offer banner | [`part-a/`](#part-a-product-page-template--offer-banner-part-a) |
 | AI usage | Instructions, session logs, mistakes caught | `AGENTS.md`, `ai-logs/`, `AI_NOTES.md` |
 
+### Repo layout
+```
+daily-brew/
+├── AGENTS.md, CLAUDE.md        AI usage: instructions given to Claude Code
+├── AI_NOTES.md                 AI usage: 3 AI mistakes caught + 1 decision against the AI
+├── ai-logs/                    AI usage: exported session transcript (redacted)
+├── notes/                      my scratchpad while working
+├── README.md, .env.example, .gitignore, requirements.txt
+│
+├── kb/kb.yaml                  Part B: knowledge base (5 given entries + 13 mine)
+├── eval/                       Part B: questions.txt (15), expected.md, scores.csv
+├── baseline.py                 Part B: the starter code, call_llm() filled in
+├── brew_buddy.py               Part B: my version (skip-LLM + BM25 + routing)
+├── llm.py                      Part B: shared Gemini call (token counts from `usage`)
+├── report.py                   Part B: builds the results table
+├── results_baseline.json       Part B: real run of baseline.py
+├── results_mine.json           Part B: real run of brew_buddy.py
+├── ui.py                       Part B: local tester page + /api/ask endpoint
+├── tests/                      Part B: unit tests (offline, no key)
+│
+└── part-a/                     Part A: product page + offer banner
+    ├── index.html, app.js, styles.css, banner.js, cart.js
+    ├── products/               one JSON file per product (+ index.json catalogue)
+    ├── config/banner.json      offer text and start/end dates
+    └── tests/                  Node tests (banner dates, cart)
+```
+Part B sits at the repo root because the brief's paths (`/kb`, `baseline.py`, `eval/...`) and the
+starter code (`kb/*`, `eval/questions.txt`) are written relative to the root.
+
 ## Part B: Brew Buddy cost optimization
 
 Brew Buddy is the support assistant of Daily Brew, a made-up Indian coffee brand. The baseline
