@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { isBannerActive } from "../banner.js";
+import { isBannerActive } from "../src/lib/banner.js";
 
 const banner = { enabled: true, start: "2026-12-01", end: "2026-12-31", utc_offset: "+05:30" };
 const ist = (s) => new Date(s + "+05:30");
@@ -32,9 +32,9 @@ test("kill switch and bad config keep it hidden", () => {
 });
 
 test("every product JSON has the fields the template needs", () => {
-  const index = JSON.parse(readFileSync(new URL("../products/index.json", import.meta.url), "utf-8"));
+  const index = JSON.parse(readFileSync(new URL("../public/products/index.json", import.meta.url), "utf-8"));
   for (const { id } of index) {
-    const p = JSON.parse(readFileSync(new URL(`../products/${id}.json`, import.meta.url), "utf-8"));
+    const p = JSON.parse(readFileSync(new URL(`../public/products/${id}.json`, import.meta.url), "utf-8"));
     for (const key of ["name", "tagline", "pack", "units", "price", "mrp", "color", "badges", "ingredients", "caffeine", "how_to_serve", "delivery", "reviews"]) {
       assert.ok(key in p, `${id} is missing ${key}`);
     }

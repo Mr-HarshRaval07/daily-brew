@@ -1,0 +1,23 @@
+// The brief's required content for the Classic product, checked against the JSON (not the page).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf-8"));
+
+test("Classic Cold Brew JSON matches the brief (₹540, MRP ₹600, 200 ml × 6)", () => {
+  const p = read("../public/products/classic-cold-brew.json");
+  assert.equal(p.name, "Daily Brew Classic Cold Brew");
+  assert.equal(p.price, 540);
+  assert.equal(p.mrp, 600);
+  assert.equal(p.pack, "200 ml × 6 pack");
+  assert.ok(p.reviews.length >= 1 && p.reviews.every((r) => r.rating >= 1 && r.rating <= 5));
+});
+
+test("catalogue prices match each product's own JSON", () => {
+  for (const item of read("../public/products/index.json")) {
+    const p = read(`../public/products/${item.id}.json`);
+    assert.equal(p.id, item.id);
+    assert.equal(p.price, item.price, `${item.id}: index.json price differs`);
+  }
+});

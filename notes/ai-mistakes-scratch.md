@@ -26,3 +26,9 @@ Format: date | area | what happened | how it was caught | fix
 - Later: resumed the baseline (q10–q15). Got q10–q14; q15 failed with the DAILY 429. Timeouts and
   503 retries had used up requests too (20 requests for 14 answers). Final comparison: 14 of 15,
   cost −79.0%, baseline 14/14 vs mine 13/14.
+
+## 2026-12-14 (evening): Part A rebuilt in React
+- I asked for a more modern UI in React (the brief allows React). Claude rebuilt Part A with
+  React + Vite; content still only in JSON (now public/products, fetched at runtime).
+- Re-ran my Hazelnut-removal test in the browser: the page still renders, the picker hides, the cart
+  shows "No longer available", and the Hazelnut URL shows "not available". No crash.

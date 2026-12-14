@@ -26,11 +26,13 @@ daily-brew/
 ├── ui.py                       Part B: local tester page + /api/ask endpoint
 ├── tests/                      Part B: unit tests (offline, no key)
 │
-└── part-a/                     Part A: product page + offer banner
-    ├── index.html, app.js, styles.css, banner.js, cart.js
-    ├── products/               one JSON file per product (+ index.json catalogue)
-    ├── config/banner.json      offer text and start/end dates
-    └── tests/                  Node tests (banner dates, cart)
+└── part-a/                     Part A: product page + offer banner (React + Vite)
+    ├── index.html              empty template (<div id="root">)
+    ├── src/                    App.jsx, components/, styles.css
+    ├── src/lib/                banner.js, cart.js, format.js: pure logic, tested in Node
+    ├── public/products/        one JSON file per product (+ index.json catalogue)
+    ├── public/config/banner.json  offer text and start/end dates
+    └── tests/                  Node tests (banner dates, cart, product JSON)
 ```
 Part B sits at the repo root because the brief's paths (`/kb`, `baseline.py`, `eval/...`) and the
 starter code (`kb/*`, `eval/questions.txt`) are written relative to the root.
@@ -202,47 +204,61 @@ The system prompt is the baseline's, imported unchanged; only `{kb}` differs.
   vocabulary or send a larger slice of the KB instead of answering "not sure".
 
 ## Part A: product page template + offer banner (`part-a/`)
-Plain HTML/CSS/JS, no build step and no packages.
+React 19 + Vite (the brief allows "plain HTML/CSS/JS (or React/Next.js)"). Dependencies: `react`,
+`react-dom`, and `vite` + `@vitejs/plugin-react` for development only. Node 18+ is needed.
 
 ```powershell
 cd part-a
-python -m http.server 8001      # then open http://127.0.0.1:8001 (8000 is used by ui.py)
-node --test                     # 12 tests: banner dates, cart logic, product JSON shape (Node 18+)
+npm install                     # about 30 s, first time only
+npm run dev                     # then open http://127.0.0.1:8001 (8000 is used by ui.py)
+npm test                        # 14 Node tests: banner dates, cart logic, product JSON (no browser)
+npm run build                   # production build in part-a/dist (static files, any web host)
 ```
 - `?product=hazelnut-cold-brew` renders the second product: **same template, different JSON**.
 - `?today=YYYY-MM-DD` pretends it is that date. With the default dates (1–31 Dec 2026):
   `?today=2026-12-15` shows the banner, `?today=2026-11-30` and `?today=2027-01-01` hide it.
-  Or edit `start`/`end`/`enabled` in `config/banner.json` and reload with Ctrl+F5.
-- Opening `index.html` by double-clicking won't work: browsers block `fetch()` of local JSON
-  files, so it needs a local server.
+  Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload.
+
+**No content is hard-coded.** The page loads `products/index.json`, `config/banner.json` and
+`products/<id>.json` at runtime with `fetch()`. They are not bundled into the JavaScript, so
+editing a JSON file changes the page without a rebuild; the built `dist/` contains the same JSON
+files. `index.html` contains only `<div id="root">`, and no product text appears in `src/`
+(checked with `grep`).
 
 | File | Role |
 |---|---|
-| `index.html` | empty template: banner slot, header, `<main>` |
-| `app.js` | loads `products/<id>.json` and renders every section with `textContent` (no HTML injection) |
-| `products/*.json` | all content: name, price, MRP, 3 benefits, ingredients, how to serve, 4 FAQs, reviews |
-| `products/index.json` | the catalogue: drives the flavour picker; a product not listed here is "not available" |
-| `config/banner.json` | banner text, code, `start`/`end` dates (whole days, IST), `enabled` switch |
-| `banner.js` | `isBannerActive()`: a pure function, tested in Node and used by the page |
-| `cart.js` | `addToCart()`, `setQuantity()`, `cartSubtotal()`, `cartCount()`, `parseCart()`: pure cart logic (max 10 per product), tested in Node |
-| `styles.css` | mobile-first (base = phone, `min-width: 768px` adds the two-column layout) |
+| `index.html` | empty template: React mounts into `<div id="root">` |
+| `src/App.jsx` | loads the JSON, owns the state (product, cart, cart panel, toast), handles the URL and Back button |
+| `src/components/` | `Header`, `OfferBanner`, `ProductHero` (picture, price, flavour picker, Add to cart), `ProductDetails` (benefits, ingredients, how to serve, FAQs, reviews), `CartDialog`, `NotFound`, `FlavourList`, `Bottle`, `Stars` |
+| `public/products/*.json` | all content: name, price, MRP, 3 benefits, ingredients, how to serve, 4 FAQs, reviews |
+| `public/products/index.json` | the catalogue: drives the flavour picker; a product not listed here is "not available" |
+| `public/config/banner.json` | banner text, code, `start`/`end` dates (whole days, IST), `enabled` switch |
+| `src/lib/banner.js` | `isBannerActive()`: a pure function, tested in Node and used by the page |
+| `src/lib/cart.js` | `addToCart()`, `setQuantity()`, `cartSubtotal()`, `cartCount()`, `parseCart()`: pure cart logic (max 10 per product), tested in Node |
+| `src/styles.css` | mobile-first (base = phone; `min-width` queries add the tablet and desktop layouts) |
 
 **Design choices**
-- The banner is `hidden` in the HTML and only shown when `isBannerActive()` says so, so a broken
-  config or a JS error means *no banner*, never a stale offer.
+- The banner is only rendered when `isBannerActive()` says so, so a broken config or a JS error
+  means *no banner*, never a stale offer.
+- React escapes every text value and nothing uses `dangerouslySetInnerHTML`, so text in the JSON
+  can't inject HTML.
 - The banner dates are whole days in India time, so 31 Dec 20:00 UTC (already 1 Jan in India) is
   outside the offer. A test covers this.
 - The discount %, savings, price per bottle and average rating are computed from the data, not typed in.
 - **Flavour picker**: cards built from `products/index.json`; each flavour is a real link
-  (`?product=...`), so it can be shared or bookmarked and works with the browser's Back button.
+  (`?product=...`), so it can be shared, bookmarked or opened in a new tab. A plain click switches
+  product without a page reload, and the browser's Back button works. With only one product in
+  the catalogue the picker hides itself.
 - **Working cart**: quantity stepper (1–10), live total on the button ("Add to cart · ₹1,620"),
   count in the header saved in `localStorage`, and a confirmation toast. Tapping the cart opens a
   panel (bottom sheet on phones, side panel on desktop, native `<dialog>` so Esc and focus work)
   with +/−, Remove, subtotal, shipping (free from ₹499, else ₹49) and a BREW15 hint, using the
   same rules as the Part B knowledge base. A real checkout is out of scope.
 - **Catalogue = `products/index.json`**: removing a product from it hides it from the flavour
-  picker, and its URL shows "This product isn't available" with links to what is listed,
-  instead of an error. I checked this by removing Hazelnut from the list.
+  picker, its URL shows "This product isn't available" with links to what is listed, and a copy
+  already in someone's cart shows "No longer available" (not charged in the total). An empty
+  catalogue shows a friendly message; a broken JSON file shows "Sorry, the page could not load"
+  with a Try again button (details go to the browser console only).
 - **Mobile-first UX**: on phones the quantity and "Add to cart" sit in a bar fixed to the bottom of
   the screen (reachable with a thumb at any scroll position); from 768 px it moves into the product column.
 - **Accessibility**:
@@ -254,12 +270,16 @@ node --test                     # 12 tests: banner dates, cart logic, product JS
   - Honours "reduce motion".
 - Product facts match the Part B knowledge base (prices, ingredients, 150 mg caffeine, BREW15
   conditions, "consult your doctor").
-- Checked in Edge emulating a 375 px phone (a DevTools-protocol script clicked the real buttons): no horizontal scroll, cart count 0 → 3 after adding, banner hidden with `?today=2027-01-05`.
+- Checked in headless Edge at 375 px and 1280 px (a DevTools-protocol script clicked the real
+  buttons): no horizontal scroll and no JS errors. The script checked the cart (add 2 → badge 2 →
+  total ₹1,080 → + → ₹1,620 → Remove → empty), the flavour switch and the Back button, and the
+  banner on 2026-12-31 (shown), 2026-11-30 and 2027-01-01 (hidden). It also removed Hazelnut from
+  `index.json`, then emptied and broke the catalogue, as described above.
 
 **Bonus: releasing it safely on a live store**
 1. **Preview first**: deploy to a preview URL or an unpublished theme, and check it on a real phone
    and a desktop, plus both products.
-2. **Test**: run `node --test`, validate the JSON, check the banner with `?today=` before, during
+2. **Test**: run `npm test` and `npm run build`, validate the JSON, check the banner with `?today=` before, during
    and after the offer dates, and check that totals still match the cart.
 3. **Release small**: ship content (JSON) changes separately from template changes, ideally at a
    quiet hour, and watch errors and conversion for the first hour.

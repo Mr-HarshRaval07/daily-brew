@@ -1,7 +1,7 @@
 // Run: cd part-a; node --test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addToCart, cartCount, parseCart, MAX_QTY } from "../cart.js";
+import { addToCart, cartCount, parseCart, MAX_QTY } from "../src/lib/cart.js";
 
 test("adds a product and counts items", () => {
   let cart = addToCart({}, "classic-cold-brew", 2);
@@ -32,7 +32,7 @@ test("a broken saved cart becomes empty instead of crashing", () => {
 });
 
 test("setQuantity sets, caps and removes", async () => {
-  const { setQuantity } = await import("../cart.js");
+  const { setQuantity } = await import("../src/lib/cart.js");
   assert.deepEqual(setQuantity({ a: 2 }, "a", 5), { a: 5 });
   assert.deepEqual(setQuantity({ a: 2 }, "a", 0), {});
   assert.deepEqual(setQuantity({ a: 2, b: 1 }, "a", -1), { b: 1 });
@@ -40,7 +40,7 @@ test("setQuantity sets, caps and removes", async () => {
 });
 
 test("cartSubtotal uses prices and skips unknown products", async () => {
-  const { cartSubtotal } = await import("../cart.js");
+  const { cartSubtotal } = await import("../src/lib/cart.js");
   const prices = { "classic-cold-brew": 540, "hazelnut-cold-brew": 600 };
   assert.equal(cartSubtotal({ "classic-cold-brew": 2, "hazelnut-cold-brew": 1 }, prices), 1680);
   assert.equal(cartSubtotal({ "removed-product": 3 }, prices), 0);
