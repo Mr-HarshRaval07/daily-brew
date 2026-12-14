@@ -23,3 +23,6 @@ Format: date | area | what happened | how it was caught | fix
   15–98 s per answer and I had an exam). report.py compares only the 9 shared questions.
 - Baseline 9/9 good, mine 8/9 (q2 missed "keep refrigerated"). I read the baseline answers myself;
   Claude suggested the verdicts.
+- Later: resumed the baseline (q10–q15). Got q10–q14; q15 failed with the DAILY 429. Timeouts and
+  503 retries had used up requests too (20 requests for 14 answers). Final comparison: 14 of 15,
+  cost −79.0%, baseline 14/14 vs mine 13/14.

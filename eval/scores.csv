@@ -8,9 +8,9 @@ q,baseline,mine,notes
 7,good,good,
 8,good,good,
 9,good,good,
-10,,good,skip-llm hand-over
-11,,good,skip-llm hand-over; echoes DB10231
-12,,good,
-13,,good,
-14,,good,
-15,,good,mine: refuses but weakly (no mention of BREW15)
+10,good,good,skip-llm hand-over
+11,good,good,skip-llm hand-over; echoes DB10231
+12,good,good,
+13,good,good,
+14,good,good,
+15,,good,baseline: not run (daily free-tier quota used up); mine: refuses but weakly (no mention of BREW15)

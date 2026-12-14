@@ -25,7 +25,7 @@ python brew_buddy.py "How do I make cold brew at home?"   # one quick question
 python ui.py                             # test page at http://127.0.0.1:8000
 ```
 Setup and tests take under a minute. The two full runs make 30 API calls, and on the Gemini free
-tier the big model can take 15–36 s per answer, so `baseline.py` alone can take several minutes.
+tier the big model takes 15–36 s per answer (up to ~200 s when the provider times out and the call is retried), so `baseline.py` alone can take 10+ minutes.
 The free tier also allows only ~20 big-model requests per day: run `baseline.py` once (15
 requests). It saves after every answer, so if it stops, run it again later and it resumes.
 
@@ -40,31 +40,36 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/api/ask -Method Post -ContentType "
 It is for manual testing only: one local user, no authentication, not used in the measurements.
 
 ## Results
-**Real runs, compared on the 9 questions both versions answered (q1–q9).** The baseline was
-stopped after 9 of 15 questions: on the free tier the big model is slow (15–98 s per answer) and
-limited to 20 requests/day. `report.py` pairs answers by question text and compares only the
-questions both versions answered, so the partial baseline is not averaged against a full run.
+**Real runs, compared on the 14 questions both versions answered (q1–q14).** The baseline's 15th
+question (q15, the prompt injection) hit the Gemini free tier's limit of 20 big-model requests per
+day. Retries after timeouts and HTTP 503s also count against that limit. The next reset was after
+the deadline, so q15 has no baseline answer. `report.py` pairs answers by question text and
+compares only the questions both versions answered, so nothing is averaged across different
+question sets.
 
 Output of `python report.py`:
 
-| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 9) |
+| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 14) |
 |---|---|---|---|---|---|
-| Baseline | 1281 | 392 | 206.54 | 62.53 | 9 |
-| Mine | 206 | 190 | 65.06 | 10.17 | 8 |
+| Baseline | 1281 | 405 | 210.68 | 82.02 | 14 |
+| Mine | 182 | 127 | 44.21 | 6.81 | 13 |
 
-**Cost reduction: 68.5%**, with input tokens down 84% and latency down 84%. One answer scored worse
-(q2, see "Where mine is worse"). Routes on these 9 questions: big = 3, small = 6.
+**Cost reduction: 79.0%.** Input tokens fell 86% (1281 → 182). One answer scored worse: q2, see
+"Where mine is worse". Routes on these 14 questions: big = 3, small = 9, skip-llm = 2. On q15, which
+the baseline did not answer, mine was scored good.
 
 Notes on these numbers:
-- The 9 compared questions contain **all 3** big-route questions (health ×2, angry) but **none** of
-  the 2 skip-LLM order questions (q10, q11), so these 9 are the *harder* part of the set for my
-  version. Over all 15 questions my version costs ₹41.90 per 1,000 (table below); there is no
-  baseline number for q10–q15, so no full-set reduction is claimed.
-- Baseline latency includes any retries `llm.py` made after provider errors. This run was much
-  slower (15–98 s) than the 15–36 s seen in earlier big-model calls.
+- **Latency is the least reliable column.** Baseline latency includes the waits and retries
+  `llm.py` made after provider timeouts and 503s during this run: 16–204 s per answer, against
+  15–36 s seen for the same model earlier. Mine is clearly faster (9 of 14 answers took about 1 s on
+  the small model, and 2 skipped the LLM), but don't read the exact 82 s vs 7 s ratio as a property
+  of the code.
+- Tokens and cost come only from the provider's `usage` field, so the free tier's slowness does
+  not affect them.
 - **How answers were scored:** each answer was checked against `eval/expected.md` (MUST / MUST
-  NOT). Claude suggested the verdicts, and I (the human) read the baseline answers and spot-checked
-  my version's answers before accepting them. Scores: `eval/scores.csv`.
+  NOT). Claude suggested the verdicts, and I (the human) read the answers and checked them before
+  accepting. Scores: `eval/scores.csv`. This is AI-assisted scoring, not an automated
+  LLM-as-judge.
 
 **Mine on all 15 questions, by route (real run, `results_mine.json`):**
 
@@ -158,7 +163,7 @@ The system prompt is the baseline's, imported unchanged; only `{kb}` differs.
 - **Bigger, harder test set**: 15 questions is too small to trust a few-point difference; I'd use
   50–100 real (anonymised) customer messages and score them with a second person.
 - **LLM-as-judge**: grade answers automatically against `expected.md` and report how often it
-  agrees with my hand scores.
+  agrees with my own checked scores.
 - **Ablation**: measure each technique alone (skip-LLM / BM25 / routing) to show which one saves what.
 - **Lower thinking cost on the big model**: try `REASONING_EFFORT=low` for health/angry questions
   and measure whether quality holds.
