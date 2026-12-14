@@ -1,5 +1,5 @@
 // The date the page is using and the offer dates, in three short lines.
-// Used in the footer (always) and as a strip under the header when ?today= is in the URL.
+// Shown in the footer; with ?today= in the URL it shows that test date instead of today.
 import { formatDay } from "../lib/format.js";
 
 export default function DateInfo({ className, label, day, banner, active, hint }) {

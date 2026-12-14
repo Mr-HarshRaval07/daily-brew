@@ -54,7 +54,6 @@ main:focus { outline: none; }
 }
 .banner-copy:hover { background: rgba(255, 255, 255, .12); }
 .banner-ends { color: #d6d3d1; white-space: nowrap; }
-.test-note { margin: 0; padding: .55rem 16px; text-align: center; background: #eff6ff; border-bottom: 1px solid #bfdbfe; }
 
 .site-header {
   position: sticky; top: 0; z-index: 20;

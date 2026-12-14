@@ -104,12 +104,6 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to product</a>
       {banner && isBannerActive(banner, now) && <OfferBanner banner={banner} onToast={showToast} />}
       <Header count={cartCount(cart)} onOpenCart={() => setCartOpen(true)} />
-      {today && banner && (
-        // Only with ?today= in the URL: shows which date the page is pretending it is (for testing/demos).
-        <DateInfo className="test-note" label="Test date" day={today} banner={banner}
-                  active={isBannerActive(banner, now)}
-                  hint={<>Set by <code className="nowrap">?today=</code> in the URL. Remove it to use today's date.</>} />
-      )}
 
       <main id="main" className="container" tabIndex={-1}>
         {status === "loading" && <div className="skeleton" aria-label="Loading product" />}

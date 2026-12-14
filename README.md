@@ -222,9 +222,9 @@ npm run build                   # production build in part-a/dist (static files,
   Combine with `&`, before any `#`: `?product=classic-cold-brew&today=2027-01-01#reviews`. The page
   also accepts it typed after the `#`, which is an easy slip.
   Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload.
-- The banner shows its end date ("Ends 31 Dec 2026"). The footer shows, in three short lines, the
-  date the page is using (today, in IST), whether the banner is shown, and the offer dates. With
-  `?today=`, the same box appears as a blue "Test date" strip under the header (`DateInfo.jsx`).
+- The banner shows its end date ("Ends 31 Dec 2026"). The footer (`DateInfo.jsx`) shows, in three
+  short lines, the date the page is using (today in IST, or the `?today=` test date), whether the
+  banner is shown, and the offer dates.
 
 **No content is hard-coded.** The page loads `products/index.json`, `config/banner.json` and
 `products/<id>.json` at runtime with `fetch()`. They are not bundled into the JavaScript, so
