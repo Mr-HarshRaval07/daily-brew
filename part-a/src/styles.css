@@ -54,10 +54,7 @@ main:focus { outline: none; }
 }
 .banner-copy:hover { background: rgba(255, 255, 255, .12); }
 .banner-ends { color: #d6d3d1; white-space: nowrap; }
-.test-note {
-  margin: 0; padding: .5rem 16px; text-align: center; font-size: .8rem;
-  background: #eff6ff; color: #1e3a8a; border-bottom: 1px solid #bfdbfe;   /* 9:1 contrast */
-}
+.test-note { margin: 0; padding: .55rem 16px; text-align: center; background: #eff6ff; border-bottom: 1px solid #bfdbfe; }
 
 .site-header {
   position: sticky; top: 0; z-index: 20;
@@ -196,7 +193,11 @@ body { padding-bottom: 84px; }   /* room so the bar never covers the end of the 
 
 .footer { padding: 32px 16px; font-size: .8rem; color: var(--muted); display: grid; gap: .6rem; }
 .nowrap { white-space: nowrap; font-size: .95em; }
-.footer-date { color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: .55rem .75rem; }
+.footer-date { margin: 0; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: .6rem .8rem; }
+.date-info { color: #1e3a8a; font-size: .82rem; line-height: 1.5; }   /* 9:1 contrast on #eff6ff */
+.date-info .line { display: block; }
+.date-info .hint { color: #1e40af; font-size: .95em; }
+.date-info code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .95em; }
 
 /* ---------- cart panel (native <dialog>) ---------- */
 .cart-dialog {

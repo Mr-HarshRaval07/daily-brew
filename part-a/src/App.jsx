@@ -4,13 +4,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addToCart, cartCount, parseCart } from "./lib/cart.js";
 import { isBannerActive } from "./lib/banner.js";
-import { formatDay, productUrl } from "./lib/format.js";
+import { productUrl } from "./lib/format.js";
 import Header from "./components/Header.jsx";
 import OfferBanner from "./components/OfferBanner.jsx";
 import ProductHero from "./components/ProductHero.jsx";
 import ProductDetails from "./components/ProductDetails.jsx";
 import CartDialog from "./components/CartDialog.jsx";
 import NotFound from "./components/NotFound.jsx";
+import DateInfo from "./components/DateInfo.jsx";
 
 const CART_KEY = "dailybrew-cart";
 const DEFAULT_PRODUCT = "classic-cold-brew";
@@ -103,11 +104,9 @@ export default function App() {
       <Header count={cartCount(cart)} onOpenCart={() => setCartOpen(true)} />
       {today && banner && (
         // Only with ?today= in the URL: shows which date the page is pretending it is (for testing/demos).
-        <p className="test-note" role="note">
-          Test date: <strong>{formatDay(today)}</strong> (from ?today= in the URL) · Offer runs{" "}
-          {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
-          <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
-        </p>
+        <DateInfo className="test-note" label="Test date" day={today} banner={banner}
+                  active={isBannerActive(banner, now)}
+                  hint={<>Set by <code className="nowrap">?today=</code> in the URL. Remove it to use today's date.</>} />
       )}
 
       <main id="main" className="container" tabIndex={-1}>
@@ -131,12 +130,9 @@ export default function App() {
 
       <footer className="footer container">
         {banner && (
-          <p className="footer-date">
-            {today ? "Test date" : "Today"}: <strong>{formatDay(dayShown)}</strong> · Offer runs{" "}
-            {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
-            <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
-            {!today && <> · To test another date, add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL.</>}
-          </p>
+          <DateInfo className="footer-date" label={today ? "Test date" : "Today"} day={dayShown} banner={banner}
+                    active={isBannerActive(banner, now)}
+                    hint={<>Test another date: add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL</>} />
         )}
         <p>Daily Brew is a made-up brand for a take-home assignment. Checkout is not part of this demo.</p>
       </footer>

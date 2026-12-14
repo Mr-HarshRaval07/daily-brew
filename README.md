@@ -220,9 +220,9 @@ npm run build                   # production build in part-a/dist (static files,
 - `?today=YYYY-MM-DD` pretends it is that date. With the default dates (1–31 Dec 2026):
   `?today=2026-12-15` shows the banner, `?today=2026-11-30` and `?today=2027-01-01` hide it.
   Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload.
-- The banner shows its end date ("Ends 31 Dec 2026"). The footer shows the date the page is
-  using (today, in IST) and whether the banner is shown. With `?today=`, a blue "Test date" strip
-  under the header shows the same information.
+- The banner shows its end date ("Ends 31 Dec 2026"). The footer shows, in three short lines, the
+  date the page is using (today, in IST), whether the banner is shown, and the offer dates. With
+  `?today=`, the same box appears as a blue "Test date" strip under the header (`DateInfo.jsx`).
 
 **No content is hard-coded.** The page loads `products/index.json`, `config/banner.json` and
 `products/<id>.json` at runtime with `fetch()`. They are not bundled into the JavaScript, so
@@ -234,7 +234,7 @@ files. `index.html` contains only `<div id="root">`, and no product text appears
 |---|---|
 | `index.html` | empty template: React mounts into `<div id="root">` |
 | `src/App.jsx` | loads the JSON, owns the state (product, cart, cart panel, toast), handles the URL and Back button |
-| `src/components/` | `Header`, `OfferBanner`, `ProductHero` (picture, price, flavour picker, Add to cart), `ProductDetails` (benefits, ingredients, how to serve, FAQs, reviews), `CartDialog`, `NotFound`, `FlavourList`, `Bottle`, `Stars` |
+| `src/components/` | `Header`, `OfferBanner`, `ProductHero` (picture, price, flavour picker, Add to cart), `ProductDetails` (benefits, ingredients, how to serve, FAQs, reviews), `CartDialog`, `NotFound`, `FlavourList`, `DateInfo`, `Bottle`, `Stars` |
 | `public/products/*.json` | all content: name, price, MRP, 3 benefits, ingredients, how to serve, 4 FAQs, reviews |
 | `public/products/index.json` | the catalogue: drives the flavour picker; a product not listed here is "not available" |
 | `public/config/banner.json` | banner text, code, `start`/`end` dates (whole days, IST), `enabled` switch |

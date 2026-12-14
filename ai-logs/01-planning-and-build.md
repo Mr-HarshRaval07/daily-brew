@@ -1,6 +1,6 @@
 # AI session log 01: planning and build (Claude Code)
 
-Raw session log of building this project with Claude Code, 2026-12-13 10:47 UTC → 2026-12-14 13:55 UTC.
+Raw session log of building this project with Claude Code, 2026-12-13 10:47 UTC → 2026-12-14 13:56 UTC.
 
 How this file was made: converted by a small script from Claude Code's own session log (`.jsonl`).
 Kept: every user message, every assistant reply, every tool call and its result (long ones
@@ -13390,6 +13390,367 @@ Part A: show dates (banner end date, today in footer, ?today= test strip)
 - Footer: date in use (IST), offer dates, banner shown/hidden, how to test another date
 - ?today=: blue "Test date" strip under the header; kept when switching flavour
 - formatDay() helper + test (15 Node tests); README, notes, session log updated
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+git push origin master 2>&1 | tail -1; git status -sb | head -1
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+OK
+ℹ pass 15
+ℹ fail 0
+JSON untouched
+wrote ai-logs/01-planning-and-build.md - 62 user messages, 167 assistant messages
+private hits: 0
+0
+warning: in the working copy of 'notes/ai-mistakes-scratch.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'part-a/tests/products.test.js', LF will be replaced by CRLF the next time Git touches it
+M  README.md
+M  ai-logs/01-planning-and-build.md
+M  notes/ai-mistakes-scratch.md
+M  part-a/src/App.jsx
+M  part-a/src/components/OfferBanner.jsx
+M  part-a/src/lib/format.js
+M  part-a/src/styles.css
+M  part-a/tests/products.test.js
+   fc888ec..ff7c8c5  master -> master
+## master...origin/master
+````
+
+</details>
+
+## Claude
+
+The date now shows on the page itself, so your URL `http://127.0.0.1:8001/?product=classic-cold-brew#reviews` shows it without adding anything. Everything is reviewed and pushed to GitHub.
+
+**Where the date appears:**
+
+| Where | What it shows |
+|---|---|
+| **Footer**, just below the reviews where you were looking | "Today: **14 Dec 2026** · Offer runs 1 Dec 2026 – 31 Dec 2026 · Banner **shown** · To test another date, add `?today=YYYY-MM-DD` to the URL." |
+| **Offer banner** at the top | "Flat 15% off with code BREW15 on orders above ₹999 · **Ends 31 Dec 2026**" |
+| **Blue strip under the header**, only with `?today=` | "Test date: **1 Jan 2027** … Banner **hidden**". It stays when you switch flavour. |
+
+The dates are all worked out from `banner.json` and today's date in India time, so nothing is typed in by hand. Just reload the page; your `npm run dev` has already picked up the change.
+
+**What I checked before pushing:**
+- **In the browser at 375 px:** the dates show correctly with no date, with 15 Dec 2026 (banner shown) and with 1 Jan 2027 (banner hidden). There's no sideways scrolling and no errors.
+- **Full regression check (earlier, before this last footer tweak):**
+  - Product details: ₹540, MRP ₹600, 3 benefits, 4 FAQs, 3 reviews.
+  - Cart: add, change quantity, remove.
+  - Flavour switch and the Back button.
+  - Banner on 30 Nov, 31 Dec and 1 Jan.
+  - Hazelnut removed, empty catalogue and broken catalogue: the page shows a message and never crashes.
+- **After the tweak, tests and build:** all 15 Part A tests and 29 Part B tests pass, and the build works.
+- **Safety and docs:** the product JSON files are unchanged. The README, notes and redacted AI log are updated, with no keys or private details. GitHub has the final version (commit ff7c8c5).
+
+**For the video (section 5):** after typing `?today=2027-01-01`, point at the blue strip and say:
+> "The strip shows the test date, 1 January 2027, and that the banner is hidden, because the offer ended on 31 December."
+
+That makes the "hides itself" step obvious on screen, even though the banner has disappeared.
+
+## User
+
+[attached screenshot]
+
+recorrect this as well
+
+## Claude
+
+The problem is the line breaks: "31 Dec / 2026" splits across two lines, and the text runs together as one long sentence. I'll lay it out as three short lines and keep every date on one line:
+
+<details><summary>Tool: Bash — Show current date-line JSX</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && grep -n "footer-date\|test-note" -A8 src/App.jsx | head -40
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+106:        <p className="test-note" role="note">
+107-          Test date: <strong>{formatDay(today)}</strong> (from ?today= in the URL) · Offer runs{" "}
+108-          {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
+109-          <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
+110-        </p>
+111-      )}
+112-
+113-      <main id="main" className="container" tabIndex={-1}>
+114-        {status === "loading" && <div className="skeleton" aria-label="Loading product" />}
+--
+134:          <p className="footer-date">
+135-            {today ? "Test date" : "Today"}: <strong>{formatDay(dayShown)}</strong> · Offer runs{" "}
+136-            {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
+137-            <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
+138-            {!today && <> · To test another date, add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL.</>}
+139-          </p>
+140-        )}
+141-        <p>Daily Brew is a made-up brand for a take-home assignment. Checkout is not part of this demo.</p>
+142-      </footer>
+````
+
+</details>
+
+<details><summary>Tool: Bash — Three-line DateInfo component, styles, test, build</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && cat > src/components/DateInfo.jsx <<'EOF'
+// The date the page is using and the offer dates, in three short lines.
+// Used in the footer (always) and as a strip under the header when ?today= is in the URL.
+import { formatDay } from "../lib/format.js";
+
+export default function DateInfo({ className, label, day, banner, active, hint }) {
+  return (
+    <p className={"date-info " + className} role="note">
+      <span className="line">
+        {label}: <strong className="nowrap">{formatDay(day)}</strong> · Banner <strong>{active ? "shown" : "hidden"}</strong>
+      </span>
+      <span className="line">
+        Offer runs <span className="nowrap">{formatDay(banner.start)}</span> – <span className="nowrap">{formatDay(banner.end)}</span>
+      </span>
+      <span className="line hint">{hint}</span>
+    </p>
+  );
+}
+EOF
+python - <<'EOF'
+p="src/App.jsx"; s=open(p,encoding="utf-8").read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1,a[:40]; s=s.replace(a,b)
+rep('import NotFound from "./components/NotFound.jsx";','import NotFound from "./components/NotFound.jsx";\nimport DateInfo from "./components/DateInfo.jsx";')
+rep("""        <p className="test-note" role="note">
+          Test date: <strong>{formatDay(today)}</strong> (from ?today= in the URL) · Offer runs{" "}
+          {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
+          <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
+        </p>""","""        <DateInfo className="test-note" label="Test date" day={today} banner={banner}
+                  active={isBannerActive(banner, now)}
+                  hint={<>Set by <code className="nowrap">?today=</code> in the URL. Remove it to use today's date.</>} />""")
+rep("""          <p className="footer-date">
+            {today ? "Test date" : "Today"}: <strong>{formatDay(dayShown)}</strong> · Offer runs{" "}
+            {formatDay(banner.start)} – {formatDay(banner.end)} · Banner{" "}
+            <strong>{isBannerActive(banner, now) ? "shown" : "hidden"}</strong>
+            {!today && <> · To test another date, add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL.</>}
+          </p>""","""          <DateInfo className="footer-date" label={today ? "Test date" : "Today"} day={dayShown} banner={banner}
+                    active={isBannerActive(banner, now)}
+                    hint={<>To test another date, add <code className="nowrap">?today=YYYY-MM-DD</code> 
+… [1080 more characters truncated]
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+14:import DateInfo from "./components/DateInfo.jsx";
+107:        <DateInfo className="test-note" label="Test date" day={today} banner={banner}
+133:          <DateInfo className="footer-date" label={today ? "Test date" : "Today"} day={dayShown} banner={banner}
+ℹ pass 15
+ℹ fail 0
+[32m✓ built in 214ms[39m
+````
+
+</details>
+
+## Claude
+
+Checking both versions in the browser (footer, and the strip with `?today=`):
+
+<details><summary>Tool: Bash — Start headless Edge</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --remote-debugging-port=9333 --user-data-dir="$S/edge-react" --no-first-run about:blank
+````
+
+</details>
+
+<details><summary>Tool: Bash — Check the three-line date info at phone and desktop</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; cat > "$S/check-dateinfo.mjs" <<'EOF'
+import { writeFileSync } from "node:fs";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let target;
+for (let i = 0; i < 20 && !target; i++) { try { target = await (await fetch("http://127.0.0.1:9333/json/new?about:blank", { method: "PUT" })).json(); } catch { await sleep(500); } }
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pending = new Map(); const errors = [];
+ws.addEventListener("message", (e) => { const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description); });
+const send = (method, params = {}) => new Promise((res) => { const n = ++id; pending.set(n, res); ws.send(JSON.stringify({ id: n, method, params })); });
+const ev = async (x) => (await send("Runtime.evaluate", { expression: x, returnByValue: true })).result.result?.value;
+await send("Page.enable"); await send("Runtime.enable");
+const r = {};
+for (const [w, mob] of [[375, true], [1280, false]]) {
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: 700, deviceScaleFactor: 1, mobile: mob });
+  await send("Page.navigate", { url: "http://127.0.0.1:8001/?product=classic-cold-brew#reviews" }); await sleep(1500);
+  await ev("document.querySelector('.footer-date').scrollIntoView({block:'center'})"); await sleep(300);
+  r["footer" + w] = await ev("document.querySelector('.footer-date').innerText");
+  let s = await send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(`${process.argv[2]}/di-footer-${w}.png`, Buffer.from(s.result.data, "base64"));
+  await send("Page.navigate", { url: "http://127.0.0.1:8001/?today=2027-01-01" }); await sleep(1500);
+  r["strip" + w] = await ev("document.querySelector('.test-note').innerText");
+  r["noHScroll" + w] = await ev("document.documentElement.scrollWidth <= innerWidth");
+  s = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: w, height: 260, scale: 1 } });
+  writeFileSync(`${process.argv[2]}/di-strip-${w}.png`, Buffer.from(s.result.data, "base64"));
+}
+r.errors = errors; console.log(JSON.stringify(r, null, 2)); process.exit(0);
+EOF
+node "$S/check-dateinfo.mjs" "$S/react-shots"
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+Command running in background with ID: b2k3de1ta. Output is being written to: C:\Users\Harsh\AppData\Local\Temp\claude\58275cf555a1db1b\[REDACTED-ID]\tasks\b2k3de1ta.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{
+  "footer375": "Today: 14 Dec 2026 · Banner shown\nOffer runs 1 Dec 2026 – 31 Dec 2026\nTo test another date, add ?today=YYYY-MM-DD to the URL.",
+  "strip375": "Test date: 1 Jan 2027 · Banner hidden\nOffer runs 1 Dec 2026 – 31 Dec 2026\nSet by ?today= in the URL. Remove it to use today's date.",
+  "noHScroll375": true,
+  "footer1280": "Today: 14 Dec 2026 · Banner shown\nOffer runs 1 Dec 2026 – 31 Dec 2026\nTo test another date, add ?today=YYYY-MM-DD to the URL.",
+  "strip1280": "Test date: 1 Jan 2027 · Banner hidden\nOffer runs 1 Dec 2026 – 31 Dec 2026\nSet by ?today= in the URL. Remove it to use today's date.",
+  "noHScroll1280": true,
+  "errors": []
+}
+````
+
+</details>
+
+<details><summary>Tool: Read — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\react-shots\di-footer-375.png</summary>
+
+````
+{
+ "file_path": "C:\\Users\\Harsh\\AppData\\Local\\Temp\\claude\\s\\211189861552\\scratchpad\\react-shots\\di-footer-375.png"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+[image: screenshot]
+````
+
+</details>
+
+<details><summary>Tool: Read — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\react-shots\di-strip-375.png</summary>
+
+````
+{
+ "file_path": "C:\\Users\\Harsh\\AppData\\Local\\Temp\\claude\\s\\211189861552\\scratchpad\\react-shots\\di-strip-375.png"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+[image: screenshot]
+````
+
+</details>
+
+## Claude
+
+Both read cleanly now. One last trim: at 375 px the footer hint still pushes "URL." onto its own line, so I'm shortening that sentence:
+
+<details><summary>Tool: Bash — Shorten footer hint and recheck</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && sed -i 's|hint={<>To test another date, add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL.</>}|hint={<>Test another date: add <code className="nowrap">?today=YYYY-MM-DD</code> to the URL</>}|' src/App.jsx && grep -c "Test another date" src/App.jsx && sleep 1 && S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad" && node "$S/check-dateinfo.mjs" "$S/react-shots" | grep -E "footer375|errors"
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+1
+  "footer375": "Today: 14 Dec 2026 · Banner shown\nOffer runs 1 Dec 2026 – 31 Dec 2026\nTest another date: add ?today=YYYY-MM-DD to the URL",
+  "errors": []
+[This command modified 1 file you've previously read: src\App.jsx. Call Read before editing.]
+````
+
+</details>
+
+<details><summary>Tool: Read — C:\Users\Harsh\AppData\Local\Temp\claude\s\211189861552\scratchpad\react-shots\di-footer-375.png</summary>
+
+````
+{
+ "file_path": "C:\\Users\\Harsh\\AppData\\Local\\Temp\\claude\\s\\211189861552\\scratchpad\\react-shots\\di-footer-375.png"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+[image: screenshot]
+````
+
+</details>
+
+## Claude
+
+Three clean lines now. Closing the test browser, running all tests and pushing:
+
+<details><summary>Tool: TaskStop </summary>
+
+````
+{
+ "task_id": "b2k3de1ta"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{"message":"Successfully stopped task: b2k3de1ta (S=\"C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad\"; \"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\" --headless=new --remote-debugging-port=9333 --user-data-dir=\"$S/edge-react\" --no-first-run about:blank)","task_id":"b2k3de1ta","task_type":"local_bash","command":"S=\"C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad\"; \"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\" --headless=new --remote-debugging-port=9333 --user-data-dir=\"$S/edge-react\" --no-first-run about:blank"}
+````
+
+</details>
+
+<details><summary>Tool: Bash — Run tests, update README, refresh log, commit and push</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && (cd part-a && npm test 2>&1 | grep -E "^ℹ (pass|fail)" && npm run build 2>&1 | tail -1) && python -m unittest discover tests 2>&1 | tail -1 && git diff --quiet part-a/public && echo "JSON untouched" && python - <<'EOF'
+p="README.md"; s=open(p,encoding="utf-8").read()
+a="""- The banner shows its end date ("Ends 31 Dec 2026"). The footer shows the date the page is
+  using (today, in IST) and whether the banner is shown. With `?today=`, a blue "Test date" strip
+  under the header shows the same information."""
+b="""- The banner shows its end date ("Ends 31 Dec 2026"). The footer shows, in three short lines, the
+  date the page is using (today, in IST), whether the banner is shown, and the offer dates. With
+  `?today=`, the same box appears as a blue "Test date" strip under the header (`DateInfo.jsx`)."""
+assert s.count(a)==1; s=s.replace(a,b)
+s=s.replace("`CartDialog`, `NotFound`, `FlavourList`, `Bottle`, `Stars` |","`CartDialog`, `NotFound`, `FlavourList`, `DateInfo`, `Bottle`, `Stars` |")
+open(p,"w",encoding="utf-8").write(s)
+EOF
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad" && PYTHONIOENCODING=utf-8 python "$S/export_log.py" "C:/Users/Harsh/.claude/projects/c--Users-Harsh-OneDrive-Desktop-CoffeeBrew/[REDACTED-ID].jsonl" ai-logs/01-planning-and-build.md | tail -1; n=0; while IFS= read -r v; do [ -n "$v" ] && c=$(grep -cF -- "$v" ai-logs/01-planning-and-build.md) && n=$((n+c)); done < "$S/private_values.txt"; echo "private hits: $n"; grep -cE "AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9_-]{10,}|[REDACTED]|[REDACTED]" ai-logs/01-planning-and-build.md; git add -A part-a README.md ai-logs/01-planning-and-build.md && git commit -q -F - <<'EOF'
+Part A: date info as three short lines (no dates split across lines)
+
+New DateInfo component used in the footer and the ?today= strip.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 EOF
