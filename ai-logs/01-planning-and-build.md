@@ -1,6 +1,6 @@
 # AI session log 01: planning and build (Claude Code)
 
-Raw session log of building this project with Claude Code, 2026-12-13 10:47 UTC → 2026-12-14 13:56 UTC.
+Raw session log of building this project with Claude Code, 2026-12-13 10:47 UTC → 2026-12-14 13:57 UTC.
 
 How this file was made: converted by a small script from Claude Code's own session log (`.jsonl`).
 Kept: every user message, every assistant reply, every tool call and its result (long ones
@@ -13751,6 +13751,226 @@ S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad" && PYTHON
 Part A: date info as three short lines (no dates split across lines)
 
 New DateInfo component used in the footer and the ?today= strip.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+git push origin master 2>&1 | tail -1; git status -sb | head -1
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+ℹ pass 15
+ℹ fail 0
+[32m✓ built in 263ms[39m
+OK
+JSON untouched
+wrote ai-logs/01-planning-and-build.md - 63 user messages, 172 assistant messages
+private hits: 0
+0
+warning: in the working copy of 'part-a/src/App.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'part-a/src/components/DateInfo.jsx', LF will be replaced by CRLF the next time Git touches it
+   ff7c8c5..5936849  master -> master
+## master...origin/master
+````
+
+</details>
+
+## Claude
+
+I've fixed the date box and pushed it to GitHub (commit 5936849). It's now three short lines, and no date breaks across two lines any more.
+
+**Footer (always visible, below the reviews):**
+```
+Today: 14 Dec 2026 · Banner shown
+Offer runs 1 Dec 2026 – 31 Dec 2026
+Test another date: add ?today=YYYY-MM-DD to the URL
+```
+
+**Blue strip under the header (only with `?today=`, for example `?today=2027-01-01`):**
+```
+Test date: 1 Jan 2027 · Banner hidden
+Offer runs 1 Dec 2026 – 31 Dec 2026
+Set by ?today= in the URL. Remove it to use today's date.
+```
+
+Both use one shared component ([DateInfo.jsx](part-a/src/components/DateInfo.jsx)), so they always match.
+
+**Checked before pushing:**
+- **In the browser at 375 px and 1280 px:** both boxes read cleanly on three lines, with no sideways scrolling and no errors.
+- **Tests and build:** all 15 Part A tests and 29 Part B tests pass, and the build works.
+- **Files:** the product JSON files are unchanged, and the README and redacted AI log are updated.
+
+Reload http://127.0.0.1:8001 to see it; your `npm run dev` has already picked up the change.
+
+## User
+
+[attached screenshot]
+
+i added the date but the offer still showed
+
+## Claude
+
+The page is working correctly. The problem is where `?today=` sits in your URL: you put it **after `#reviews`**:
+
+```
+127.0.0.1:8001/?product=classic-cold-brew#reviews?today=2027-04-04
+                                          └──────── everything after # is the "jump to" part ────────┘
+```
+
+Browsers treat everything after `#` as the "jump to this section" part of the address, so the page never sees `today`. The query parts (`?` and `&`) must come **before** the `#`:
+
+```
+http://127.0.0.1:8001/?product=classic-cold-brew&today=2027-04-04#reviews
+```
+
+So it's `?` for the first parameter, `&` for each next one, and `#reviews` always last. Simpler still, drop `#reviews`: `http://127.0.0.1:8001/?today=2027-04-04`.
+
+That mistake is easy to make on camera, so I'll make the page accept it too: if `today=` appears after the `#`, the page will still use it.
+
+<details><summary>Tool: Bash — Accept ?today= after the hash too, test, build</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew/part-a" && python - <<'EOF'
+p="src/App.jsx"; s=open(p,encoding="utf-8").read()
+a="""const params = new URLSearchParams(location.search);
+const today = params.get("today");"""
+b="""const params = new URLSearchParams(location.search);
+// Also accept it when typed after the #, e.g. "#reviews?today=2027-01-01" (an easy mistake to make).
+const hashParams = new URLSearchParams(location.hash.split("?")[1] || "");
+const today = params.get("today") || hashParams.get("today");"""
+assert s.count(a)==1; s=s.replace(a,b); open(p,"w",encoding="utf-8").write(s)
+EOF
+npm test 2>&1 | grep -E "^ℹ (pass|fail)"; npm run build 2>&1 | tail -1
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+ℹ pass 15
+ℹ fail 0
+[32m✓ built in 194ms[39m
+````
+
+</details>
+
+## Claude
+
+Checking your exact URL in the browser, plus the correct form and a normal URL:
+
+<details><summary>Tool: Bash — Start headless Edge</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless=new --remote-debugging-port=9333 --user-data-dir="$S/edge-react" --no-first-run about:blank
+````
+
+</details>
+
+<details><summary>Tool: Bash — Check banner with hash-placed and correct today param</summary>
+
+````
+S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad"; cat > "$S/check-hash.mjs" <<'EOF'
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let target;
+for (let i = 0; i < 20 && !target; i++) { try { target = await (await fetch("http://127.0.0.1:9333/json/new?about:blank", { method: "PUT" })).json(); } catch { await sleep(500); } }
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((r) => ws.addEventListener("open", r));
+let id = 0; const pending = new Map(); const errors = [];
+ws.addEventListener("message", (e) => { const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.exception?.description); });
+const send = (method, params = {}) => new Promise((res) => { const n = ++id; pending.set(n, res); ws.send(JSON.stringify({ id: n, method, params })); });
+const ev = async (x) => (await send("Runtime.evaluate", { expression: x, returnByValue: true })).result.result?.value;
+await send("Page.enable"); await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 375, height: 700, deviceScaleFactor: 1, mobile: true });
+const r = {};
+for (const q of ["?product=classic-cold-brew#reviews?today=2027-04-04", "?product=classic-cold-brew&today=2027-04-04#reviews", "?today=2026-12-15", "?product=classic-cold-brew#reviews"]) {
+  await send("Page.navigate", { url: "about:blank" }); await sleep(200);
+  await send("Page.navigate", { url: "http://127.0.0.1:8001/" + q }); await sleep(1500);
+  r[q] = { banner: await ev("!!document.querySelector('.banner')"), strip: await ev("document.querySelector('.test-note')?.innerText.split('\\n')[0] || null") };
+}
+r.errors = errors; console.log(JSON.stringify(r, null, 2)); process.exit(0);
+EOF
+node "$S/check-hash.mjs"
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+Command running in background with ID: bl5yvox59. Output is being written to: C:\Users\Harsh\AppData\Local\Temp\claude\58275cf555a1db1b\[REDACTED-ID]\tasks\bl5yvox59.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{
+  "?product=classic-cold-brew#reviews?today=2027-04-04": {
+    "banner": false,
+    "strip": "Test date: 4 Apr 2027 · Banner hidden"
+  },
+  "?product=classic-cold-brew&today=2027-04-04#reviews": {
+    "banner": false,
+    "strip": "Test date: 4 Apr 2027 · Banner hidden"
+  },
+  "?today=2026-12-15": {
+    "banner": true,
+    "strip": "Test date: 15 Dec 2026 · Banner shown"
+  },
+  "?product=classic-cold-brew#reviews": {
+    "banner": true,
+    "strip": null
+  },
+  "errors": []
+}
+````
+
+</details>
+
+## Claude
+
+Your exact URL now hides the banner, and the correct form does too. Pushing:
+
+<details><summary>Tool: TaskStop </summary>
+
+````
+{
+ "task_id": "bl5yvox59"
+}
+````
+
+</details>
+
+<details><summary>Result</summary>
+
+````
+{"message":"Successfully stopped task: bl5yvox59 (S=\"C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad\"; \"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\" --headless=new --remote-debugging-port=9333 --user-data-dir=\"$S/edge-react\" --no-first-run about:blank)","task_id":"bl5yvox59","task_type":"local_bash","command":"S=\"C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad\"; \"/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\" --headless=new --remote-debugging-port=9333 --user-data-dir=\"$S/edge-react\" --no-first-run about:blank"}
+````
+
+</details>
+
+<details><summary>Tool: Bash — Document URL format, refresh log, commit and push</summary>
+
+````
+cd "c:/Users/Harsh/OneDrive/Desktop/CoffeeBrew" && python - <<'EOF'
+p="README.md"; s=open(p,encoding="utf-8").read()
+a="""  `?today=2026-12-15` shows the banner, `?today=2026-11-30` and `?today=2027-01-01` hide it.
+  Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload."""
+b="""  `?today=2026-12-15` shows the banner, `?today=2026-11-30` and `?today=2027-01-01` hide it.
+  Combine with `&`, before any `#`: `?product=classic-cold-brew&today=2027-01-01#reviews`. The page
+  also accepts it typed after the `#`, which is an easy slip.
+  Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload."""
+assert s.count(a)==1; s=s.replace(a,b); open(p,"w",encoding="utf-8").write(s)
+EOF
+python -m unittest discover tests 2>&1 | tail -1; git diff --quiet part-a/public && echo "JSON untouched"; S="C:/Users/Harsh/AppData/Local/Temp/claude/s/211189861552/scratchpad" && PYTHONIOENCODING=utf-8 python "$S/export_log.py" "C:/Users/Harsh/.claude/projects/c--Users-Harsh-OneDrive-Desktop-CoffeeBrew/[REDACTED-ID].jsonl" ai-logs/01-planning-and-build.md | tail -1; n=0; while IFS= read -r v; do [ -n "$v" ] && c=$(grep -cF -- "$v" ai-logs/01-planning-and-build.md) && n=$((n+c)); done < "$S/private_values.txt"; echo "private hits: $n"; grep -cE "AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9_-]{10,}|[REDACTED]|[REDACTED]" ai-logs/01-planning-and-build.md; git add part-a/src/App.jsx README.md ai-logs/01-planning-and-build.md && git commit -q -F - <<'EOF'
+Part A: accept ?today= even when typed after the # (e.g. #reviews?today=...)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 EOF

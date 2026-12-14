@@ -18,7 +18,9 @@ const DEFAULT_PRODUCT = "classic-cold-brew";
 
 // ?today=2027-01-05 pretends it is that date (to demo the banner hiding itself).
 const params = new URLSearchParams(location.search);
-const today = params.get("today");
+// Also accept it when typed after the #, e.g. "#reviews?today=2027-01-01" (an easy mistake to make).
+const hashParams = new URLSearchParams(location.hash.split("?")[1] || "");
+const today = params.get("today") || hashParams.get("today");
 const now = today ? new Date(`${today}T12:00:00+05:30`) : new Date();
 // The date the page is using, as YYYY-MM-DD in India time (for the footer line).
 const dayShown = today || new Date(now.getTime() + 330 * 60000).toISOString().slice(0, 10);

@@ -219,6 +219,8 @@ npm run build                   # production build in part-a/dist (static files,
 - `?product=hazelnut-cold-brew` renders the second product: **same template, different JSON**.
 - `?today=YYYY-MM-DD` pretends it is that date. With the default dates (1–31 Dec 2026):
   `?today=2026-12-15` shows the banner, `?today=2026-11-30` and `?today=2027-01-01` hide it.
+  Combine with `&`, before any `#`: `?product=classic-cold-brew&today=2027-01-01#reviews`. The page
+  also accepts it typed after the `#`, which is an easy slip.
   Or edit `start`/`end`/`enabled` in `public/config/banner.json` and reload.
 - The banner shows its end date ("Ends 31 Dec 2026"). The footer shows, in three short lines, the
   date the page is using (today, in IST), whether the banner is shown, and the offer dates. With
