@@ -73,7 +73,9 @@ paid rates.
 | BIG | gemini-3.8-flash | 0.75 (introductory until 2026-12-31, then 1.50) | 3.75 (then 7.50) |
 | SMALL | gemini-3.5-flash-lite | 0.30 | 2.50 |
 
-Prices are from Google's pricing page, checked 2026-12-10. USD_TO_INR = 85. TODO: re-check them before the final run.
+Prices are from Google's Gemini API pricing page (paid tier), checked 2026-12-10 and re-checked 2026-12-14 (unchanged).
+USD_TO_INR = 85. The big model's introductory price ends 2026-12-31; at the 2027 price ($1.50 / $7.50)
+every big-model cost in this README doubles, which makes routing to the small model matter even more.
 
 ### Cost formula
 ```
