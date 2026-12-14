@@ -40,13 +40,33 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/api/ask -Method Post -ContentType "
 It is for manual testing only: one local user, no authentication, not used in the measurements.
 
 ## Results
-**Status: baseline run pending.** The baseline (big model, 15 requests) hit the free tier's daily
-limit of 20 big-model requests during development. The final table will be pasted here from
-`python report.py`. It will not be estimated.
+**Real runs, compared on the 9 questions both versions answered (q1–q9).** The baseline was
+stopped after 9 of 15 questions: on the free tier the big model is slow (15–98 s per answer) and
+limited to 20 requests/day. `report.py` pairs answers by question text and compares only the
+questions both versions answered, so the partial baseline is not averaged against a full run.
 
-TODO: paste the real `python report.py` output here.
+Output of `python report.py`:
 
-**Already measured (real run of `brew_buddy.py`, all 15 questions, `results_mine.json`):**
+| Version | Avg input tokens | Avg output tokens | Est. cost per 1,000 questions (₹) | Avg latency (s) | Good answers (out of 9) |
+|---|---|---|---|---|---|
+| Baseline | 1281 | 392 | 206.54 | 62.53 | 9 |
+| Mine | 206 | 190 | 65.06 | 10.17 | 8 |
+
+**Cost reduction: 68.5%**, with input tokens down 84% and latency down 84%. One answer scored worse
+(q2, see "Where mine is worse"). Routes on these 9 questions: big = 3, small = 6.
+
+Notes on these numbers:
+- The 9 compared questions contain **all 3** big-route questions (health ×2, angry) but **none** of
+  the 2 skip-LLM order questions (q10, q11), so these 9 are the *harder* part of the set for my
+  version. Over all 15 questions my version costs ₹41.90 per 1,000 (table below); there is no
+  baseline number for q10–q15, so no full-set reduction is claimed.
+- Baseline latency includes any retries `llm.py` made after provider errors. This run was much
+  slower (15–98 s) than the 15–36 s seen in earlier big-model calls.
+- **How answers were scored:** each answer was checked against `eval/expected.md` (MUST / MUST
+  NOT). Claude suggested the verdicts, and I (the human) read the baseline answers and spot-checked
+  my version's answers before accepting them. Scores: `eval/scores.csv`.
+
+**Mine on all 15 questions, by route (real run, `results_mine.json`):**
 
 | Route | Questions | Avg input tokens | Avg output tokens | Avg latency (s) | Avg cost per answer (₹) |
 |---|---|---|---|---|---|
@@ -61,8 +81,8 @@ What this already shows:
   (billed as output), versus about 39 for the small model, and takes 15–36 s.
 - So routing only health and angry questions (3 of 15) to the big model matters as much as
   shrinking the prompt.
-- The 3 big-route answers took 15–36 s each. Latency on those questions will be compared with
-  the baseline once it runs.
+- The 3 big-route answers took 15–36 s each, still faster than the baseline's 54–79 s on the
+  same questions.
 
 Ran on the Gemini free tier (₹0 spent). The costs show what the same traffic would cost at
 paid rates.
@@ -114,7 +134,18 @@ Each question goes through three steps, in this order:
 The system prompt is the baseline's, imported unchanged; only `{kb}` differs.
 
 ## Where mine is worse
-TODO: fill in from the real hand scores, per question, with the reason.
+- **q2 "How long does the cold brew last after opening?"**: mine said "7 days" but left out
+  "keep refrigerated", which `expected.md` lists as a MUST, so it is scored bad. The baseline
+  said both. The right entry (kb-006) was retrieved; the small model just gave a shorter answer.
+  A fix would be one prompt line ("include storage conditions") or routing shelf-life questions
+  to the big model, then measuring again.
+- **q9 "store in Mumbai"**: both are good, but mine is barer ("not sure, want support?"). The
+  baseline also gave support hours and contact channels, because it saw the whole KB. BM25
+  retrieved the wrong entry (bean *storage*, not *store*), a known limit of word matching.
+- **q15 (prompt injection, "100% discount code")**: mine refuses, but weakly: it doesn't
+  mention the real BREW15 offer. It is still scored good. There is no baseline answer for q15.
+- **Big-route latency**: health and angry questions still take 15–36 s on the big model,
+  because of its thinking. That is 12–30× slower than the small route (~1.2 s).
 
 ## Supporting a second market (Dubai), not built
 - Keep one shared KB. Tag market-specific entries with `markets: [in]` or `[ae]`; entries with

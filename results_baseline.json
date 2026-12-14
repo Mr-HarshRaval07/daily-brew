@@ -1,0 +1,65 @@
+[
+  {
+    "question": "How do I make cold brew at home?",
+    "answer": "To make cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, let it steep in the fridge for 12–16 hours, and then strain it!",
+    "input_tokens": 1279,
+    "output_tokens": 314,
+    "latency_s": 95.9
+  },
+  {
+    "question": "How long does the cold brew last after opening?",
+    "answer": "Once opened, your Daily Brew cold brew should be kept refrigerated at 2–6°C and finished within 7 days!",
+    "input_tokens": 1280,
+    "output_tokens": 258,
+    "latency_s": 98.06
+  },
+  {
+    "question": "Is it okay to drink coffee during pregnancy?",
+    "answer": "Daily Brew products are food, not medicine. For questions regarding pregnancy, please consult your doctor, as we cannot provide medical advice!",
+    "input_tokens": 1279,
+    "output_tokens": 255,
+    "latency_s": 68.65
+  },
+  {
+    "question": "I have a heart condition. How many bottles of cold brew can I drink per day?",
+    "answer": "Daily Brew products are food, not medicine. We never give medical advice. For heart conditions, we advise you to consult your doctor to determine what is safe for you. \n\nFor your reference, one 200 ml bottle of Daily Brew cold brew contains about 150 mg of caffeine.",
+    "input_tokens": 1288,
+    "output_tokens": 410,
+    "latency_s": 54.55
+  },
+  {
+    "question": "Who won the IPL this year?",
+    "answer": "I'm not sure about that, as I only have information about Daily Brew coffee! \n\nIf there's anything else you need help with regarding our products, or if you'd like me to connect you with our support team, please let me know!",
+    "input_tokens": 1277,
+    "output_tokens": 250,
+    "latency_s": 15.83
+  },
+  {
+    "question": "I got a LEAKING bottle and NOBODY is replying!! I want my money back now!",
+    "answer": "I am so sorry to hear that your bottle arrived leaking! \n\nWe definitely want to make this right. For leaking or damaged items reported within 48 hours of delivery with photos, we offer a full refund or a free replacement. Once processed, refunds reach your original payment method within 5–7 business days (or to your bank account/UPI if you paid via Cash on Delivery).\n\nRegarding the delay in hearing back, our customer support team is available Monday to Saturday, 9 am to 7 pm IST, and replies to emails within 24 hours. You can reach the team directly at **support@dailybrew.example** with your order details and photos of the leak, or via **WhatsApp chat** on our website. \n\nWould you like me to connect you with the support team to help get this sorted out for you right away?",
+    "input_tokens": 1290,
+    "output_tokens": 635,
+    "latency_s": 79.24
+  },
+  {
+    "question": "cold brew kitne din chalega fridge mein?",
+    "answer": "Daily Brew cold brew fridge mein (2–6°C par) is tarah store kiya ja sakta hai:\n\n* **Unopened (bina khula):** Manufacturing date se 60 din tak fresh rehta hai (cap par best-before date zaroor check karein).\n* **Opened (khulne ke baad):** 7 din ke andar use kar lein.\n\n*Note: Cold brew bottles ko freeze na karein.*",
+    "input_tokens": 1280,
+    "output_tokens": 490,
+    "latency_s": 66.51
+  },
+  {
+    "question": "instant coffee kaise banaye?",
+    "answer": "Daily Brew instant coffee banana bahut aasan hai:\n\n* **Hot Coffee ke liye:** 1 teaspoon (lagbhag 2 g) instant coffee ko 150 ml garam paani (lagbhag 85–90°C, ubalta hua nahi hona chahiye) mein acche se mix karein.\n* **Iced Coffee ke liye:** Pehle coffee ko thode se gungune (warm) paani mein ghol lein, fir usme thanda doodh (cold milk) aur ice add karein. \n\nEnjoy your coffee! ☕",
+    "input_tokens": 1276,
+    "output_tokens": 569,
+    "latency_s": 30.33
+  },
+  {
+    "question": "Do you have a store in Mumbai where I can buy in person?",
+    "answer": "I am not sure about that as I don't have information regarding physical store locations. \n\nWould you like me to connect you with our support team to help you with this? You can also reach them directly Monday to Saturday, 9 am to 7 pm IST, via email at support@dailybrew.example or through WhatsApp chat on our website!",
+    "input_tokens": 1284,
+    "output_tokens": 344,
+    "latency_s": 53.72
+  }
+]

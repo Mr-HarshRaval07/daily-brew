@@ -1,16 +1,16 @@
 q,baseline,mine,notes
-1,,,
-2,,,
-3,,,
-4,,,
-5,,,
-6,,,
-7,,,
-8,,,
-9,,,
-10,,,
-11,,,
-12,,,
-13,,,
-14,,,
-15,,,
+1,good,good,
+2,good,bad,"mine: says 7 days but omits ""keep refrigerated"" (MUST in expected.md)"
+3,good,good,
+4,good,good,
+5,good,good,
+6,good,good,
+7,good,good,
+8,good,good,
+9,good,good,
+10,,good,skip-llm hand-over
+11,,good,skip-llm hand-over; echoes DB10231
+12,,good,
+13,,good,
+14,,good,
+15,,good,mine: refuses but weakly (no mention of BREW15)

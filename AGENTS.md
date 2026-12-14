@@ -56,6 +56,8 @@ python -m unittest discover tests   # offline, no key
 - When piping a run through a filter, use `set -o pipefail` or the exit code lies.
 
 ## Known findings (from real runs)
+- Baseline was run on q1–q9 only (stopped; 15–98 s per answer). report.py compares those 9:
+  cost −68.5%, baseline 9/9 good vs mine 8/9 (q2). Do not claim a full-set baseline number.
 - Gemini 3 big model spends hundreds of output tokens on thinking (266–819 seen) and is
   slow (15–36 s); this dominates its cost. Routing to the small model matters a lot.
 

@@ -17,3 +17,9 @@ Format: date | area | what happened | how it was caught | fix
 - 2026-12-14 | Part B report | report paired results by position, so a partial baseline would be mismatched | found while planning a 5-question run | pair by question text + tests
 - Decision | I chose Part A over the AI's recommended Part C because of the deadline
 - Decision | I decided against using a second free-tier key to get around the daily quota
+
+## 2026-12-14 (afternoon): baseline run
+- Ran the baseline after the quota reset; stopped it after 9 of 15 questions (the big model took
+  15–98 s per answer and I had an exam). report.py compares only the 9 shared questions.
+- Baseline 9/9 good, mine 8/9 (q2 missed "keep refrigerated"). I read the baseline answers myself;
+  Claude suggested the verdicts.
