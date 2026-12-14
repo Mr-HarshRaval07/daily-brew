@@ -1,4 +1,12 @@
-# Daily Brew: Brew Buddy cost optimization
+# Daily Brew take-home: Part B (Brew Buddy) + Part A (product page)
+
+| Part | What | Where |
+|---|---|---|
+| **B (mandatory)** | Make the Brew Buddy assistant cheaper without worse answers, and measure it | repo root: `baseline.py`, `brew_buddy.py`, `report.py`, `kb/`, `eval/` |
+| **A (chosen)** | JSON-driven product page template + date-limited offer banner | [`part-a/`](#part-a-product-page-template--offer-banner-part-a) |
+| AI usage | Instructions, session logs, mistakes caught | `AGENTS.md`, `ai-logs/`, `AI_NOTES.md` |
+
+## Part B: Brew Buddy cost optimization
 
 Brew Buddy is the support assistant of Daily Brew, a made-up Indian coffee brand. The baseline
 pastes the whole knowledge base into every prompt and always uses the big model. This project
@@ -16,10 +24,15 @@ python report.py                         # prints the results table
 python brew_buddy.py "How do I make cold brew at home?"   # one quick question
 python ui.py                             # test page at http://127.0.0.1:8000
 ```
+Setup and tests take under a minute. The two full runs make 30 API calls, and on the Gemini free
+tier the big model can take 15–36 s per answer, so `baseline.py` alone can take several minutes.
+The free tier also allows only ~20 big-model requests per day: run `baseline.py` once (15
+requests). It saves after every answer, so if it stops, run it again later and it resumes.
 
 ## Manual test UI and endpoint
 `python ui.py` starts a local page at http://127.0.0.1:8000 (port: `UI_PORT` in `.env`). It shows
-the answer plus route, model, KB ids, tokens and latency. The page calls a JSON endpoint you can
+the answer plus route, model, tokens, latency, an estimated cost (same formula and prices as
+`report.py`) and the full text of the KB entries that were sent to the model. The page calls a JSON endpoint you can
 also use directly:
 ```powershell
 Invoke-RestMethod -Uri http://127.0.0.1:8000/api/ask -Method Post -ContentType "application/json" -Body '{"question": "Is shipping free?"}'
@@ -27,7 +40,29 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/api/ask -Method Post -ContentType "
 It is for manual testing only: one local user, no authentication, not used in the measurements.
 
 ## Results
-TODO: paste the real `python report.py` output here. These numbers will come only from real runs.
+**Status: baseline run pending.** The baseline (big model, 15 requests) hit the free tier's daily
+limit of 20 big-model requests during development. The final table will be pasted here from
+`python report.py`. It will not be estimated.
+
+TODO: paste the real `python report.py` output here.
+
+**Already measured (real run of `brew_buddy.py`, all 15 questions, `results_mine.json`):**
+
+| Route | Questions | Avg input tokens | Avg output tokens | Avg latency (s) | Avg cost per answer (₹) |
+|---|---|---|---|---|---|
+| skip-llm | 2 | 0 | 0 | 0.01 | 0 |
+| small (gemini-3.5-flash-lite) | 10 | 210 | 39 | 1.21 | 0.0136 |
+| big (gemini-3.8-flash) | 3 | 222 | 470 | 27.99 | 0.1641 |
+| **All 15** | 15 | 184 | 120 | 6.41 | ₹41.90 per 1,000 questions |
+
+What this already shows:
+- Retrieval keeps prompts to about 200 input tokens.
+- **The big model's thinking dominates its cost.** It produces 266–819 output tokens per answer
+  (billed as output), versus about 39 for the small model, and takes 15–36 s.
+- So routing only health and angry questions (3 of 15) to the big model matters as much as
+  shrinking the prompt.
+- The 3 big-route answers took 15–36 s each. Latency on those questions will be compared with
+  the baseline once it runs.
 
 Ran on the Gemini free tier (₹0 spent). The costs show what the same traffic would cost at
 paid rates.
@@ -119,7 +154,7 @@ node --test                     # 12 tests: banner dates, cart logic, product JS
 | `index.html` | empty template: banner slot, header, `<main>` |
 | `app.js` | loads `products/<id>.json` and renders every section with `textContent` (no HTML injection) |
 | `products/*.json` | all content: name, price, MRP, 3 benefits, ingredients, how to serve, 4 FAQs, reviews |
-| `products/index.json` | product list, used for the nav |
+| `products/index.json` | the catalogue: drives the flavour picker; a product not listed here is "not available" |
 | `config/banner.json` | banner text, code, `start`/`end` dates (whole days, IST), `enabled` switch |
 | `banner.js` | `isBannerActive()`: a pure function, tested in Node and used by the page |
 | `cart.js` | `addToCart()`, `setQuantity()`, `cartSubtotal()`, `cartCount()`, `parseCart()`: pure cart logic (max 10 per product), tested in Node |

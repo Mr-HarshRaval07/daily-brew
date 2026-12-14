@@ -1,8 +1,19 @@
-# AI mistakes scratchpad (private working notes)
+# AI mistakes scratchpad (working notes)
 
 Quick notes whenever I catch the AI doing something wrong, or overrule it.
-Later, pick the best 3 + 1 for AI_NOTES.md.
+The best 3 + 1 went into AI_NOTES.md.
 
-Format: date | step | what happened | how I caught it | fix | ai-logs file
+Format: date | area | what happened | how it was caught | fix
 
-- 
+- 2026-12-13 | Part B llm.py | retry did not cover `RemoteDisconnected`; baseline crashed | real run traceback | retry ConnectionError + test
+- 2026-12-13 | Part B runs | output piped through `sed` reported exit 0 on a crash | traceback in output | `set -o pipefail`
+- 2026-12-13 | Part B baseline | saved only at the end; two partial runs lost to the daily quota | results file missing | resumable `__main__`
+- 2026-12-13 | Part B llm.py | daily-quota 429 was retried 4 times with waits (useless) | read Google's error text | fail fast on "per day"
+- 2026-12-13 | Part A tests | `node --test tests/` fails on Node 24 | test run failed | use `node --test`
+- 2026-12-13 | Part A check | headless screenshots looked cut off (browser min width ~500 px), not a CSS bug | checked in a real 375 px iframe | DevTools emulation for checks
+- 2026-12-13 | Part A UX | "Add to cart" did nothing | I clicked it | working cart + cart panel
+- 2026-12-13 | Part A UX | I did not like the first design (small header links for flavours) | my review | redesign: flavour cards, sticky buy bar, accessibility
+- 2026-12-13 | Part A data | removing a product showed a misleading "use a local server" error | I removed Hazelnut on purpose | catalogue-driven "not available" page
+- 2026-12-14 | Part B report | report paired results by position, so a partial baseline would be mismatched | found while planning a 5-question run | pair by question text + tests
+- Decision | I chose Part A over the AI's recommended Part C because of the deadline
+- Decision | I decided against using a second free-tier key to get around the daily quota
